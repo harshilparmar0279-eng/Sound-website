@@ -7,7 +7,6 @@ import { OdometerCount } from "./OdometerCount";
 
 const NAV_LINKS = [
   { href: "#features", label: "LYRICS" },
-  { href: "#videos", label: "VIDEOS" },
   { href: "#features", label: "FEATURES" },
   { href: "#specs", label: "SPECS" },
 ];

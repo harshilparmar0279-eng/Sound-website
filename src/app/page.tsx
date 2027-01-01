@@ -4,7 +4,6 @@ import { SwissTicker } from "@/components/SwissTicker";
 import { SwissNavbar } from "@/components/SwissNavbar";
 import { SwissHero } from "@/components/SwissHero";
 import { SwissBentoGrid } from "@/components/SwissBentoGrid";
-import { SwissVideoShowcase } from "@/components/SwissVideoShowcase";
 import { SwissDownloadFooter } from "@/components/SwissDownloadFooter";
 
 export default function HomePage() {
@@ -17,7 +16,6 @@ export default function HomePage() {
         <main>
           <SwissHero />
           <SwissBentoGrid />
-          <SwissVideoShowcase />
         </main>
         <SwissDownloadFooter />
       </div>
