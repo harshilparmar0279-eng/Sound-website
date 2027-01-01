@@ -275,83 +275,7 @@ function WeatherBox() {
 }
 
 /* =========================================================
-   Box D: Keycap Sounds Sandbox
-   ========================================================= */
-function KeycapBox() {
-  const [text, setText] = useState("");
-  const [wpm, setWpm] = useState(0);
-  const startRef = useRef<number | null>(null);
-  const ctxRef = useRef<AudioContext | null>(null);
-
-  const playClick = () => {
-    try {
-      const AC =
-        window.AudioContext ||
-        (window as unknown as { webkitAudioContext: typeof AudioContext })
-          .webkitAudioContext;
-      if (!AC) return;
-      if (!ctxRef.current) ctxRef.current = new AC();
-      const ctx = ctxRef.current;
-      if (ctx.state === "suspended") void ctx.resume();
-
-      const now = ctx.currentTime;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = "triangle";
-      osc.frequency.setValueAtTime(190, now);
-      osc.frequency.exponentialRampToValueAtTime(55, now + 0.04);
-      gain.gain.setValueAtTime(0.22, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(now);
-      osc.stop(now + 0.05);
-    } catch {
-      // Ignore audio policy restrictions
-    }
-  };
-
-  return (
-    <div className="flex h-full flex-col justify-between p-5 sm:p-6">
-      <div className="flex items-start justify-between gap-2">
-        <div>
-          <h3 className="font-display text-2xl font-bold text-[#111111] sm:text-3xl">
-            KEYCAP SOUNDS
-          </h3>
-          <p className="mt-1 text-xs font-medium text-[#666666]">
-            Mechanical Web Audio typing clicks.
-          </p>
-        </div>
-        <span className="border border-[#111111] bg-[#D4FF3E] px-2.5 py-1 font-mono-num text-xs font-bold text-[#111111]">
-          {wpm} WPM
-        </span>
-      </div>
-
-      <textarea
-        value={text}
-        onKeyDown={playClick}
-        onChange={(e) => {
-          const val = e.target.value;
-          setText(val);
-          if (!val.trim()) {
-            startRef.current = null;
-            setWpm(0);
-            return;
-          }
-          if (!startRef.current) startRef.current = Date.now();
-          const mins = Math.max((Date.now() - startRef.current) / 60000, 0.04);
-          setWpm(Math.min(Math.round(val.trim().length / 5 / mins), 240));
-        }}
-        rows={4}
-        placeholder="Click & type to hear mechanical clicks..."
-        className="mt-4 w-full flex-1 resize-none border border-[#111111] bg-[#F4F4F2] p-3.5 font-mono-num text-xs text-[#111111] placeholder-[#666666] outline-none focus:bg-[#FFFFFF]"
-      />
-    </div>
-  );
-}
-
-/* =========================================================
-   Main Asymmetric Swiss Bento Grid (Without Dynamic Island / Pro Studio EQ)
+   Main Asymmetric Swiss Bento Grid (4 Core Boxes: 7+5 / 5+7)
    ========================================================= */
 export function SwissBentoGrid() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -398,47 +322,43 @@ export function SwissBentoGrid() {
         </div>
       </div>
 
-      {/* Row 2: span-6 + span-6 */}
-      <div className="grid grid-cols-1 border-b border-[#111111] lg:grid-cols-12">
-        <div className="swiss-box border-b border-[#111111] lg:col-span-6 lg:border-r lg:border-b-0">
-          <WeatherBox />
-        </div>
-        <div className="swiss-box lg:col-span-6">
-          <KeycapBox />
-        </div>
-      </div>
-
-      {/* Row 3: Full-Width Acid-Lime Highlight #D4FF3E */}
+      {/* Row 2: span-5 + span-7 */}
       <div
         id="specs"
-        className="swiss-box flex flex-col justify-between border-b border-[#111111] bg-[#D4FF3E] p-5 sm:p-8 lg:flex-row lg:items-center"
+        className="grid grid-cols-1 border-b border-[#111111] lg:grid-cols-12"
       >
-        <div>
-          <h3 className="font-display text-3xl font-bold text-[#111111] sm:text-4xl">
-            WINDOWS CUSTOMIZATION
-          </h3>
-          <p className="mt-1 text-xs font-medium text-[#111111]/80 sm:text-sm">
-            Built natively in Rust for zero taskbar or GPU lag.
-          </p>
+        <div className="swiss-box border-b border-[#111111] lg:col-span-5 lg:border-r lg:border-b-0">
+          <WeatherBox />
         </div>
 
-        <div className="mt-5 flex flex-wrap gap-2 lg:mt-0 lg:justify-end">
-          {[
-            "TASKBAR LOOK",
-            "CUSTOM CURSORS",
-            "LOCK SCREEN",
-            "16 WIDGETS",
-            "~8 MB NATIVE RUST",
-            "AUTO / 30 / 60 / 120 FPS",
-            "ALBUM / BLACK / WHITE / GLASS",
-          ].map((pill) => (
-            <span
-              key={pill}
-              className="micro-label border border-[#111111] bg-[#FFFFFF] px-3 py-1.5 text-[#111111]"
-            >
-              {pill}
-            </span>
-          ))}
+        <div className="swiss-box flex flex-col justify-between bg-[#D4FF3E] p-5 sm:p-8 lg:col-span-7">
+          <div>
+            <h3 className="font-display text-3xl font-bold text-[#111111] sm:text-4xl">
+              WINDOWS CUSTOMIZATION
+            </h3>
+            <p className="mt-1 text-xs font-medium text-[#111111]/80 sm:text-sm">
+              Built natively in Rust for zero taskbar or GPU lag.
+            </p>
+          </div>
+
+          <div className="mt-6 flex flex-wrap gap-2">
+            {[
+              "TASKBAR LOOK",
+              "CUSTOM CURSORS",
+              "LOCK SCREEN",
+              "16 WIDGETS",
+              "~8 MB NATIVE RUST",
+              "AUTO / 30 / 60 / 120 FPS",
+              "ALBUM / BLACK / WHITE / GLASS",
+            ].map((pill) => (
+              <span
+                key={pill}
+                className="micro-label border border-[#111111] bg-[#FFFFFF] px-3 py-1.5 text-[#111111]"
+              >
+                {pill}
+              </span>
+            ))}
+          </div>
         </div>
       </div>
     </section>
