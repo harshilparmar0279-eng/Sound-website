@@ -3,7 +3,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { Disc3 } from "lucide-react";
 import { useDownloads } from "./DownloadProvider";
 import { OdometerCount } from "./OdometerCount";
 
@@ -70,8 +69,7 @@ export function SwissHero() {
         {/* Right: Minimal 1-Line Descriptor + Solid CTA + Live Counter */}
         <div className="flex flex-col justify-between gap-6 bg-[#FFFFFF] p-6 sm:p-10 lg:col-span-5 lg:p-12">
           <p className="max-w-md text-sm font-medium leading-relaxed text-[#666666] sm:text-base">
-            22 synced lyric styles, 4K live wallpapers &amp; studio EQ for
-            Windows 10/11.
+            22 synced lyric styles &amp; 4K live wallpapers for Windows 10/11.
           </p>
 
           <div className="flex flex-col items-start gap-3">
@@ -105,17 +103,6 @@ export function SwissHero() {
           }}
         >
           <div className="relative flex h-full w-full flex-col justify-between p-4 sm:p-6">
-            {/* Top-Center Mini Dynamic Island Pill */}
-            <div className="flex justify-center">
-              <div className="flex items-center gap-3 border border-white/25 bg-[#111111] px-3.5 py-1.5">
-                <Disc3 className="h-4 w-4 animate-spin text-[#D4FF3E] [animation-duration:6s]" />
-                <span className="font-mono-num text-[11px] font-medium text-white">
-                  OBSIDIAN HORIZON
-                </span>
-                <span className="h-2 w-2 bg-[#22c55e]" />
-              </div>
-            </div>
-
             {/* Center Real-Time Synced Lyrics Preview */}
             <div className="flex flex-1 flex-col items-center justify-center px-4 text-center">
               {mode === "PILLAR" && (

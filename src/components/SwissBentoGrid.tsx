@@ -3,7 +3,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { Disc3, Pause, Play, Volume2 } from "lucide-react";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -116,101 +115,7 @@ function LyricStylesBox() {
 }
 
 /* =========================================================
-   Box B: Dynamic Island (Acid-Lime Footer Highlight)
-   ========================================================= */
-function DynamicIslandBox() {
-  const [hovered, setHovered] = useState(false);
-  const [expanded, setExpanded] = useState(false);
-  const [playing, setPlaying] = useState(true);
-
-  return (
-    <div className="flex h-full flex-col justify-between">
-      <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">
-        <div>
-          <h3 className="font-display text-2xl font-bold text-[#111111] sm:text-3xl">
-            DYNAMIC ISLAND
-          </h3>
-          <p className="mt-1 text-xs font-medium text-[#666666]">
-            Hover to peek track. Click to expand controls.
-          </p>
-        </div>
-
-        <div className="my-6 flex justify-center">
-          <div
-            onMouseEnter={() => setHovered(true)}
-            onMouseLeave={() => setHovered(false)}
-            onClick={() => setExpanded((p) => !p)}
-            role="button"
-            tabIndex={0}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" || e.key === " ") {
-                e.preventDefault();
-                setExpanded((p) => !p);
-              }
-            }}
-            className={`cursor-pointer border border-[#111111] bg-[#111111] text-[#FFFFFF] transition-[width,padding] duration-200 ${
-              expanded
-                ? "w-full p-4"
-                : hovered
-                ? "w-[260px] px-4 py-2.5"
-                : "w-[185px] px-3.5 py-2"
-            }`}
-          >
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <Disc3
-                  className={`h-4 w-4 text-[#D4FF3E] ${
-                    playing ? "animate-spin [animation-duration:5s]" : ""
-                  }`}
-                />
-                <span className="font-mono-num truncate text-[11px] font-bold">
-                  {expanded || hovered ? "OBSIDIAN HORIZON" : "NOW PLAYING"}
-                </span>
-              </div>
-              <span className="h-2 w-2 bg-[#22c55e]" />
-            </div>
-
-            {expanded && (
-              <div
-                className="mt-3 flex items-center justify-between border-t border-white/20 pt-3"
-                onClick={(e) => e.stopPropagation()}
-              >
-                <button
-                  type="button"
-                  onClick={() => setPlaying((p) => !p)}
-                  className="inline-flex cursor-pointer items-center gap-1.5 bg-[#D4FF3E] px-2.5 py-1 text-[10px] font-bold text-[#111111]"
-                >
-                  {playing ? (
-                    <>
-                      <Pause className="h-3 w-3" /> PAUSE
-                    </>
-                  ) : (
-                    <>
-                      <Play className="h-3 w-3" /> PLAY
-                    </>
-                  )}
-                </button>
-                <span className="font-mono-num inline-flex items-center gap-1 text-[10px] text-zinc-300">
-                  <Volume2 className="h-3 w-3" /> 72%
-                </span>
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
-
-      {/* Acid-Lime Footer Highlight */}
-      <div className="border-t border-[#111111] bg-[#D4FF3E] px-5 py-3">
-        <span className="micro-label text-[#111111]">
-          DYNAMIC ISLAND · SPOTIFY &amp; YOUTUBE SYNC
-        </span>
-      </div>
-    </div>
-  );
-}
-
-/* =========================================================
-   Box C: 4K Live Wallpapers
+   Box B: 4K Live Wallpapers
    ========================================================= */
 function WallpapersBox() {
   const [source, setSource] = useState<"4K" | "HD" | "SAVED ON PC">("4K");
@@ -218,7 +123,7 @@ function WallpapersBox() {
   return (
     <div className="flex h-full flex-col justify-between p-5 sm:p-6">
       <div>
-        <h3 className="font-display text-2xl font-bold text-[#111111]">
+        <h3 className="font-display text-2xl font-bold text-[#111111] sm:text-3xl">
           4K LIVE WALLPAPERS
         </h3>
         <p className="mt-1 text-xs font-medium text-[#666666]">
@@ -243,8 +148,8 @@ function WallpapersBox() {
         ))}
       </div>
 
-      <div className="flex h-24 items-end justify-between border border-[#111111] bg-[#BEE3FF] p-3">
-        <span className="bg-[#111111] px-2 py-1 font-mono-num text-[10px] font-bold text-[#D4FF3E]">
+      <div className="flex h-36 items-end justify-between border border-[#111111] bg-[#BEE3FF] p-4">
+        <span className="bg-[#111111] px-2.5 py-1 font-mono-num text-[11px] font-bold text-[#D4FF3E]">
           {source === "4K"
             ? "3840×2160"
             : source === "HD"
@@ -258,7 +163,7 @@ function WallpapersBox() {
 }
 
 /* =========================================================
-   Box D: Weather Effects (Acid-Lime Footer Highlight)
+   Box C: Weather Effects (Acid-Lime Footer Highlight)
    ========================================================= */
 const WEATHER_TYPES = [
   "Snow",
@@ -280,9 +185,9 @@ function WeatherBox() {
     if (!ctx) return;
 
     let rafId = 0;
-    const w = (canvas.width = 320);
-    const h = (canvas.height = 110);
-    const pts = Array.from({ length: 22 }, (_, i) => ({
+    const w = (canvas.width = 420);
+    const h = (canvas.height = 120);
+    const pts = Array.from({ length: 24 }, (_, i) => ({
       x: (i * 41) % w,
       y: (i * 23) % h,
       vy: 0.7 + (i % 4) * 0.4,
@@ -329,7 +234,7 @@ function WeatherBox() {
     <div className="flex h-full flex-col justify-between">
       <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">
         <div>
-          <h3 className="font-display text-2xl font-bold text-[#111111]">
+          <h3 className="font-display text-2xl font-bold text-[#111111] sm:text-3xl">
             WEATHER EFFECTS
           </h3>
           <p className="mt-1 text-xs font-medium text-[#666666]">
@@ -337,13 +242,13 @@ function WeatherBox() {
           </p>
         </div>
 
-        <div className="my-3 flex flex-wrap gap-1">
+        <div className="my-4 flex flex-wrap gap-1.5">
           {WEATHER_TYPES.map((w) => (
             <button
               key={w}
               type="button"
               onClick={() => setWeather(w)}
-              className={`micro-label cursor-pointer border border-[#111111] px-2 py-0.5 text-[10px] ${
+              className={`micro-label cursor-pointer border border-[#111111] px-2.5 py-1 text-[10px] ${
                 weather === w
                   ? "bg-[#111111] text-[#FFFFFF]"
                   : "bg-[#FFFFFF] text-[#111111]"
@@ -356,11 +261,11 @@ function WeatherBox() {
 
         <canvas
           ref={canvasRef}
-          className="h-24 w-full border border-[#111111]"
+          className="h-28 w-full border border-[#111111]"
         />
       </div>
 
-      <div className="border-t border-[#111111] bg-[#D4FF3E] px-5 py-2.5">
+      <div className="border-t border-[#111111] bg-[#D4FF3E] px-5 py-3">
         <span className="micro-label text-[#111111]">
           OVERLAY · {weather.toUpperCase()}
         </span>
@@ -370,74 +275,7 @@ function WeatherBox() {
 }
 
 /* =========================================================
-   Box E: Pro Studio EQ + Beat Glow
-   ========================================================= */
-function StudioEqBox() {
-  const [bands, setBands] = useState([5, 3, 0, 2, 4, 3]);
-  const [edgeGlow, setEdgeGlow] = useState(true);
-
-  return (
-    <div
-      className="flex h-full flex-col justify-between p-5 sm:p-6"
-      style={{
-        boxShadow: edgeGlow ? "inset 0 0 0 4px #D4FF3E" : undefined,
-      }}
-    >
-      <div className="flex items-start justify-between gap-2">
-        <div>
-          <h3 className="font-display text-2xl font-bold text-[#111111]">
-            PRO STUDIO EQ
-          </h3>
-          <p className="mt-1 text-xs font-medium text-[#666666]">
-            6-band faders + edge Beat Glow.
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={() => setEdgeGlow((g) => !g)}
-          className={`micro-label cursor-pointer border border-[#111111] px-2 py-1 ${
-            edgeGlow
-              ? "bg-[#D4FF3E] text-[#111111]"
-              : "bg-[#FFFFFF] text-[#111111]"
-          }`}
-        >
-          GLOW {edgeGlow ? "ON" : "OFF"}
-        </button>
-      </div>
-
-      <div className="mt-5 grid grid-cols-6 gap-1.5">
-        {["60", "170", "350", "1K", "3.5K", "10K"].map((freq, idx) => (
-          <div
-            key={freq}
-            className="flex flex-col items-center border border-[#111111] bg-[#F4F4F2] px-1 py-2"
-          >
-            <span className="font-mono-num text-[10px] font-bold">
-              {bands[idx] > 0 ? `+${bands[idx]}` : bands[idx]}
-            </span>
-            <input
-              type="range"
-              min={-9}
-              max={9}
-              value={bands[idx]}
-              onChange={(e) => {
-                const v = Number(e.target.value);
-                setBands((prev) => prev.map((b, i) => (i === idx ? v : b)));
-              }}
-              aria-label={`${freq}Hz`}
-              className="swiss-slider my-2 h-1 w-full bg-[#111111]/20"
-            />
-            <span className="font-mono-num text-[9px] text-[#666666]">
-              {freq}
-            </span>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-/* =========================================================
-   Box F: Keycap Sounds Sandbox
+   Box D: Keycap Sounds Sandbox
    ========================================================= */
 function KeycapBox() {
   const [text, setText] = useState("");
@@ -477,7 +315,7 @@ function KeycapBox() {
     <div className="flex h-full flex-col justify-between p-5 sm:p-6">
       <div className="flex items-start justify-between gap-2">
         <div>
-          <h3 className="font-display text-2xl font-bold text-[#111111]">
+          <h3 className="font-display text-2xl font-bold text-[#111111] sm:text-3xl">
             KEYCAP SOUNDS
           </h3>
           <p className="mt-1 text-xs font-medium text-[#666666]">
@@ -504,16 +342,16 @@ function KeycapBox() {
           const mins = Math.max((Date.now() - startRef.current) / 60000, 0.04);
           setWpm(Math.min(Math.round(val.trim().length / 5 / mins), 240));
         }}
-        rows={3}
+        rows={4}
         placeholder="Click & type to hear mechanical clicks..."
-        className="mt-4 w-full resize-none border border-[#111111] bg-[#F4F4F2] p-3 font-mono-num text-xs text-[#111111] placeholder-[#666666] outline-none focus:bg-[#FFFFFF]"
+        className="mt-4 w-full flex-1 resize-none border border-[#111111] bg-[#F4F4F2] p-3.5 font-mono-num text-xs text-[#111111] placeholder-[#666666] outline-none focus:bg-[#FFFFFF]"
       />
     </div>
   );
 }
 
 /* =========================================================
-   Main 12-Column Asymmetric Swiss Bento Grid
+   Main Asymmetric Swiss Bento Grid (Without Dynamic Island / Pro Studio EQ)
    ========================================================= */
 export function SwissBentoGrid() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -556,61 +394,51 @@ export function SwissBentoGrid() {
           <LyricStylesBox />
         </div>
         <div className="swiss-box lg:col-span-5">
-          <DynamicIslandBox />
-        </div>
-      </div>
-
-      {/* Row 2: span-4 + span-4 + span-4 */}
-      <div className="grid grid-cols-1 border-b border-[#111111] md:grid-cols-2 lg:grid-cols-12">
-        <div className="swiss-box border-b border-[#111111] md:border-r lg:col-span-4 lg:border-b-0">
           <WallpapersBox />
         </div>
-        <div className="swiss-box border-b border-[#111111] lg:col-span-4 lg:border-r lg:border-b-0">
+      </div>
+
+      {/* Row 2: span-6 + span-6 */}
+      <div className="grid grid-cols-1 border-b border-[#111111] lg:grid-cols-12">
+        <div className="swiss-box border-b border-[#111111] lg:col-span-6 lg:border-r lg:border-b-0">
           <WeatherBox />
         </div>
-        <div className="swiss-box md:col-span-2 lg:col-span-4">
-          <StudioEqBox />
+        <div className="swiss-box lg:col-span-6">
+          <KeycapBox />
         </div>
       </div>
 
-      {/* Row 3: span-5 + span-7 */}
+      {/* Row 3: Full-Width Acid-Lime Highlight #D4FF3E */}
       <div
         id="specs"
-        className="grid grid-cols-1 border-b border-[#111111] lg:grid-cols-12"
+        className="swiss-box flex flex-col justify-between border-b border-[#111111] bg-[#D4FF3E] p-5 sm:p-8 lg:flex-row lg:items-center"
       >
-        <div className="swiss-box border-b border-[#111111] lg:col-span-5 lg:border-r lg:border-b-0">
-          <KeycapBox />
+        <div>
+          <h3 className="font-display text-3xl font-bold text-[#111111] sm:text-4xl">
+            WINDOWS CUSTOMIZATION
+          </h3>
+          <p className="mt-1 text-xs font-medium text-[#111111]/80 sm:text-sm">
+            Built natively in Rust for zero taskbar or GPU lag.
+          </p>
         </div>
 
-        {/* Box G: Acid-Lime Highlight #D4FF3E */}
-        <div className="swiss-box flex flex-col justify-between bg-[#D4FF3E] p-5 sm:p-8 lg:col-span-7">
-          <div>
-            <h3 className="font-display text-3xl font-bold text-[#111111] sm:text-4xl">
-              WINDOWS CUSTOMIZATION
-            </h3>
-            <p className="mt-1 text-xs font-medium text-[#111111]/80 sm:text-sm">
-              Built natively in Rust for zero taskbar or GPU lag.
-            </p>
-          </div>
-
-          <div className="mt-6 flex flex-wrap gap-2">
-            {[
-              "TASKBAR LOOK",
-              "CUSTOM CURSORS",
-              "LOCK SCREEN",
-              "16 WIDGETS",
-              "~8 MB NATIVE RUST",
-              "AUTO / 30 / 60 / 120 FPS",
-              "ALBUM / BLACK / WHITE / GLASS",
-            ].map((pill) => (
-              <span
-                key={pill}
-                className="micro-label border border-[#111111] bg-[#FFFFFF] px-3 py-1.5 text-[#111111]"
-              >
-                {pill}
-              </span>
-            ))}
-          </div>
+        <div className="mt-5 flex flex-wrap gap-2 lg:mt-0 lg:justify-end">
+          {[
+            "TASKBAR LOOK",
+            "CUSTOM CURSORS",
+            "LOCK SCREEN",
+            "16 WIDGETS",
+            "~8 MB NATIVE RUST",
+            "AUTO / 30 / 60 / 120 FPS",
+            "ALBUM / BLACK / WHITE / GLASS",
+          ].map((pill) => (
+            <span
+              key={pill}
+              className="micro-label border border-[#111111] bg-[#FFFFFF] px-3 py-1.5 text-[#111111]"
+            >
+              {pill}
+            </span>
+          ))}
         </div>
       </div>
     </section>
