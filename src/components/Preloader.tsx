@@ -2,10 +2,10 @@
 
 import React, { useEffect, useState } from "react";
 
-const LYRIC_PHRASES = [
-  "Feel the rhythm",
-  "Watch every word",
-  "Alive on your desktop",
+const LYRIC_LINES = [
+  "FEEL THE RHYTHM",
+  "WATCH EVERY WORD",
+  "ALIVE ON DESKTOP",
 ];
 
 export function Preloader() {
@@ -36,16 +36,14 @@ export function Preloader() {
     }
 
     let rafId = 0;
-    const duration = 1750; // ~1.75s snappy eased tick
+    const duration = 1550;
     const start = performance.now();
 
     const tick = (now: number) => {
       const elapsed = now - start;
       const t = Math.min(1, elapsed / duration);
-      // Smooth easeOutCubic
       const eased = 1 - Math.pow(1 - t, 3);
-      const pct = Math.round(eased * 100);
-      setProgress(pct);
+      setProgress(Math.round(eased * 100));
 
       if (t < 1) {
         rafId = window.requestAnimationFrame(tick);
@@ -55,13 +53,12 @@ export function Preloader() {
           window.setTimeout(() => {
             document.body.style.overflow = prevOverflow;
             setMounted(false);
-          }, 560);
-        }, 180);
+          }, 520);
+        }, 160);
       }
     };
 
     rafId = window.requestAnimationFrame(tick);
-
     return () => {
       window.cancelAnimationFrame(rafId);
       document.body.style.overflow = prevOverflow;
@@ -70,54 +67,43 @@ export function Preloader() {
 
   if (!mounted) return null;
 
-  const activeLyric =
+  const activeLine =
     progress <= 35
-      ? LYRIC_PHRASES[0]
+      ? LYRIC_LINES[0]
       : progress <= 70
-      ? LYRIC_PHRASES[1]
-      : LYRIC_PHRASES[2];
+      ? LYRIC_LINES[1]
+      : LYRIC_LINES[2];
 
   return (
     <div
       aria-label="Loading Music Companion"
-      className="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-[#07080a] px-6 text-[#f8fafc] will-change-[transform,opacity]"
+      className="fixed inset-0 z-[9999] flex flex-col items-center justify-center border-b border-[#111111] bg-[#FFFFFF] px-6 text-[#111111] will-change-[transform,opacity]"
       style={{
         opacity: exiting ? 0 : 1,
         transform: exiting
-          ? "translate3d(0, -24px, 0)"
+          ? "translate3d(0, -100%, 0)"
           : "translate3d(0, 0, 0)",
         transition:
-          "opacity 550ms cubic-bezier(0.22, 1, 0.36, 1), transform 550ms cubic-bezier(0.22, 1, 0.36, 1)",
+          "transform 520ms cubic-bezier(0.22, 1, 0.36, 1), opacity 380ms ease",
       }}
     >
-      <div className="flex flex-col items-center justify-center gap-[18px]">
-        {/* Synced Lyric Line + 3-bar Audio Wave */}
-        <div className="flex items-center gap-3">
-          <div className="flex h-3.5 items-end gap-[2.5px]" aria-hidden="true">
-            <span className="preloader-bar h-2 w-[2.5px] rounded-full bg-[#f43f5e]" />
-            <span className="preloader-bar preloader-bar-2 h-3.5 w-[2.5px] rounded-full bg-[#f43f5e]" />
-            <span className="preloader-bar preloader-bar-3 h-2.5 w-[2.5px] rounded-full bg-[#f43f5e]" />
-          </div>
-          <p className="font-editorial text-xl font-normal tracking-[-0.02em] text-[#f8fafc] italic sm:text-2xl">
-            {activeLyric}
-          </p>
-        </div>
+      <div className="flex flex-col items-center justify-center gap-4 text-center">
+        <span className="micro-label border border-[#111111] bg-[#D4FF3E] px-2.5 py-1 text-[#111111]">
+          {activeLine}
+        </span>
 
-        {/* 0% -> 100% Progress Counter */}
         <div
-          className="font-mono-num font-medium text-[#f8fafc]"
-          style={{ fontSize: "clamp(28px, 4vw, 44px)", lineHeight: 1 }}
+          className="font-mono-num font-bold tracking-tight text-[#111111]"
+          style={{ fontSize: "clamp(32px, 5vw, 56px)", lineHeight: 1 }}
         >
           {progress}%
         </div>
 
-        {/* Hairline 180px x 2px Progress Bar */}
-        <div className="h-[2px] w-[180px] overflow-hidden rounded-full bg-white/10">
+        {/* Crisp 2px #D4FF3E Acid-Lime Progress Bar */}
+        <div className="h-[4px] w-[200px] border border-[#111111] bg-[#F4F4F2]">
           <div
-            className="h-full w-full origin-left bg-gradient-to-r from-[#f43f5e] to-white will-change-transform"
-            style={{
-              transform: `scaleX(${progress / 100})`,
-            }}
+            className="h-full w-full origin-left bg-[#D4FF3E] will-change-transform"
+            style={{ transform: `scaleX(${progress / 100})` }}
           />
         </div>
       </div>

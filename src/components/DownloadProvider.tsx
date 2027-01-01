@@ -8,7 +8,7 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { CheckCircle2, X, ExternalLink } from "lucide-react";
+import { Check, ExternalLink, X } from "lucide-react";
 import { appConfig, isPlaceholderDownloadUrl } from "@/config/app";
 
 type CounterSource = "upstash" | "github" | "local";
@@ -96,7 +96,7 @@ export function DownloadProvider({ children }: { children: React.ReactNode }) {
         window.localStorage.setItem(THROTTLE_STORAGE_KEY, String(now));
       }
     } catch {
-      // Ignore storage access failures in strict privacy contexts
+      // Ignore storage errors
     }
 
     setIsDownloading(true);
@@ -129,9 +129,7 @@ export function DownloadProvider({ children }: { children: React.ReactNode }) {
             setSource(data.source);
           }
         })
-        .catch(() => {
-          // Optimistic UI count remains smooth
-        })
+        .catch(() => {})
         .finally(() => {
           window.setTimeout(() => setIsDownloading(false), 500);
         });
@@ -160,7 +158,7 @@ export function DownloadProvider({ children }: { children: React.ReactNode }) {
     >
       {children}
 
-      {/* Post-click SmartScreen Toast / Drawer */}
+      {/* Sharp Swiss Post-Click SmartScreen Toast */}
       <div
         role="status"
         aria-live="polite"
@@ -170,49 +168,36 @@ export function DownloadProvider({ children }: { children: React.ReactNode }) {
             : "pointer-events-none translate-y-6 opacity-0"
         }`}
       >
-        <div className="glass-panel-elevated relative overflow-hidden rounded-2xl p-4 shadow-2xl shadow-black/70">
-          <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#22c55e] via-[#f43f5e] to-[#f43f5e]/40" />
-
+        <div className="relative border border-[#111111] bg-[#111111] p-4 text-[#FFFFFF]">
           <div className="flex items-start gap-3">
-            <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#22c55e]/30 bg-[#22c55e]/15 text-[#22c55e]">
-              <CheckCircle2 className="h-5 w-5" />
+            <div className="flex h-7 w-7 shrink-0 items-center justify-center bg-[#D4FF3E] text-[#111111]">
+              <Check className="h-4 w-4 stroke-[3]" />
             </div>
 
             <div className="min-w-0 flex-1 pr-6">
-              <p className="text-sm font-semibold text-white">
-                Download started!
-              </p>
-              <p className="mt-1 text-xs leading-relaxed text-zinc-300">
+              <p className="micro-label text-[#D4FF3E]">DOWNLOAD STARTED</p>
+              <p className="mt-1 text-xs leading-relaxed text-zinc-200">
                 If Windows SmartScreen appears, click{" "}
-                <span className="rounded bg-white/10 px-1.5 py-0.5 font-medium text-white">
-                  More info
-                </span>{" "}
-                →{" "}
-                <span className="rounded bg-[#f43f5e]/20 px-1.5 py-0.5 font-medium text-[#fda4af]">
-                  Run anyway
-                </span>
-                .
+                <strong className="text-white">More info → Run anyway</strong>.
               </p>
 
-              <div className="mt-2.5 flex flex-wrap items-center gap-3 text-[11px] text-zinc-400">
-                {!isPlaceholder && (
-                  <a
-                    href={appConfig.downloadUrl}
-                    download
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 font-medium text-[#fda4af] hover:text-white"
-                  >
-                    Direct link <ExternalLink className="h-3 w-3" />
-                  </a>
-                )}
-              </div>
+              {!isPlaceholder && (
+                <a
+                  href={appConfig.downloadUrl}
+                  download
+                  rel="noopener noreferrer"
+                  className="mt-2 inline-flex items-center gap-1 font-mono-num text-[11px] font-medium text-[#D4FF3E] underline"
+                >
+                  Direct link <ExternalLink className="h-3 w-3" />
+                </a>
+              )}
             </div>
 
             <button
               type="button"
               onClick={closeToast}
               aria-label="Dismiss notification"
-              className="absolute top-3 right-3 rounded-lg p-1 text-zinc-400 transition-colors hover:bg-white/10 hover:text-white"
+              className="absolute top-3 right-3 cursor-pointer p-1 text-zinc-400 hover:text-white"
             >
               <X className="h-4 w-4" />
             </button>

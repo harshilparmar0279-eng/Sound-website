@@ -1,45 +1,32 @@
 import type { Metadata } from "next";
-import { Inter, Newsreader, JetBrains_Mono } from "next/font/google";
+import { Inter, JetBrains_Mono, Oswald } from "next/font/google";
 import "./globals.css";
 
-const inter = Inter({
+const oswald = Oswald({
   subsets: ["latin"],
-  variable: "--font-sans",
+  weight: ["700"],
+  variable: "--font-display",
   display: "swap",
 });
 
-const newsreader = Newsreader({
+const inter = Inter({
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  style: ["normal", "italic"],
-  variable: "--font-serif",
+  weight: ["500", "600", "700"],
+  variable: "--font-sans",
   display: "swap",
 });
 
 const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
+  weight: ["500", "700"],
   variable: "--font-mono",
   display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "Music Companion — Living Music Stage for Windows 10/11",
+  title: "MUSIC COMPANION — Free Windows 10/11 Desktop App",
   description:
-    "100% free, ~8 MB native Rust Windows desktop app with 22 synced lyric styles, 4K live wallpapers, desktop weather effects, and a Pro Studio Equalizer.",
-  keywords: [
-    "Music Companion",
-    "Windows desktop lyrics",
-    "4K live wallpaper",
-    "Windows equalizer",
-    "Tauri Rust desktop app",
-    "free Windows music app",
-  ],
-  openGraph: {
-    title: "Music Companion — Every Song, Alive on Your Desktop",
-    description:
-      "Free ~8 MB native Rust companion for Windows 10/11 with 22 synced lyric styles, 4K live wallpapers, weather effects, and Pro Studio EQ.",
-    type: "website",
-  },
+    "22 synced lyric styles, 4K live wallpapers, desktop weather effects & Pro Studio EQ. ~8 MB native Rust for Windows 10/11. 100% free.",
 };
 
 export default function RootLayout({
@@ -50,10 +37,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      data-theme="dark"
-      className={`${inter.variable} ${newsreader.variable} ${jetbrainsMono.variable}`}
+      className={`${oswald.variable} ${inter.variable} ${jetbrainsMono.variable}`}
     >
-      <body className="min-h-screen antialiased selection:bg-[#f43f5e]/30">
+      <body className="min-h-screen bg-[#FFFFFF] text-[#111111] antialiased selection:bg-[#D4FF3E] selection:text-[#111111]">
         {children}
       </body>
     </html>
