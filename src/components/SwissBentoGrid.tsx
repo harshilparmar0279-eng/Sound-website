@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { Volume2, VolumeX } from "lucide-react";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -24,6 +25,7 @@ function LyricStylesBox() {
   const [mode, setMode] = useState<LyricMode>("Pillar 3D");
   const [bg, setBg] = useState<LyricBg>("Black");
   const [beat, setBeat] = useState(0);
+  const [muted, setMuted] = useState(true);
 
   useEffect(() => {
     const id = window.setInterval(() => setBeat((p) => (p + 1) % 3), 1500);
@@ -93,23 +95,49 @@ function LyricStylesBox() {
       </div>
 
       {/* Live Preview Stage */}
-      <div
-        className={`flex h-36 items-center justify-center border border-[#111111] p-4 text-center transition-colors ${stageBg}`}
-      >
-        {mode === "Terminal" ? (
-          <span className="font-mono-num text-xs font-bold text-[#D4FF3E] sm:text-sm">
-            &gt; {line.toLowerCase()}_
-          </span>
-        ) : mode === "Sketch" ? (
-          <span className="font-display text-2xl font-bold italic sm:text-3xl">
-            {line}
-          </span>
-        ) : (
-          <span className="font-display text-2xl font-bold sm:text-4xl">
-            {line}
-          </span>
-        )}
-      </div>
+      {mode === "Pillar 3D" ? (
+        <div className="relative aspect-video w-full overflow-hidden border border-[#111111] bg-[#111111]">
+          <video
+            src="/videos/lyrics/pillar.mp4"
+            autoPlay
+            muted={muted}
+            loop
+            playsInline
+            preload="metadata"
+            className="h-full w-full object-cover"
+          />
+          <button
+            type="button"
+            onClick={() => setMuted((m) => !m)}
+            aria-label={muted ? "Unmute Pillar video" : "Mute Pillar video"}
+            className="absolute right-2.5 bottom-2.5 flex h-8 w-8 cursor-pointer items-center justify-center border border-white/25 bg-[#111111] text-[#FFFFFF] hover:bg-[#D4FF3E] hover:text-[#111111]"
+          >
+            {muted ? (
+              <VolumeX className="h-3.5 w-3.5" />
+            ) : (
+              <Volume2 className="h-3.5 w-3.5" />
+            )}
+          </button>
+        </div>
+      ) : (
+        <div
+          className={`flex h-36 items-center justify-center border border-[#111111] p-4 text-center transition-colors ${stageBg}`}
+        >
+          {mode === "Terminal" ? (
+            <span className="font-mono-num text-xs font-bold text-[#D4FF3E] sm:text-sm">
+              &gt; {line.toLowerCase()}_
+            </span>
+          ) : mode === "Sketch" ? (
+            <span className="font-display text-2xl font-bold italic sm:text-3xl">
+              {line}
+            </span>
+          ) : (
+            <span className="font-display text-2xl font-bold sm:text-4xl">
+              {line}
+            </span>
+          )}
+        </div>
+      )}
     </div>
   );
 }
