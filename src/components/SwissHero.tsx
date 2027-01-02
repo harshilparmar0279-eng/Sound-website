@@ -13,12 +13,13 @@ const LYRIC_MODES = [
 ] as const;
 type LyricMode = (typeof LYRIC_MODES)[number];
 
-const LYRIC_VIDEO_MAP: Partial<Record<LyricMode, string>> = {
+const LYRIC_VIDEO_MAP: Record<LyricMode, string> = {
   Sketch: "/videos/lyrics/sketch.mp4",
   "Fly-Through": "/videos/lyrics/flythrough.mp4",
   Bloom: "/videos/lyrics/bloom.mp4",
   "Big Words": "/videos/lyrics/big-words.mp4",
   Stars: "/videos/lyrics/stars.mp4",
+  Code: "/videos/lyrics/code.mp4",
 };
 
 const HERO_LINES = [
