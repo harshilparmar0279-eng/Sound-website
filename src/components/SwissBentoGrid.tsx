@@ -165,7 +165,7 @@ function WeatherBox() {
         </div>
 
         <div
-          className="swiss-border relative aspect-video w-full max-w-5xl overflow-hidden border bg-[#111111]"
+          className="swiss-border relative aspect-[1560/168] w-full max-w-5xl overflow-hidden border bg-[#111111]"
           style={{ contain: "layout paint" }}
         >
           <video
@@ -178,7 +178,7 @@ function WeatherBox() {
             playsInline
             preload="auto"
             disablePictureInPicture
-            className="h-full w-full object-cover will-change-transform"
+            className="h-full w-full object-contain will-change-transform"
             style={{ transform: "translateZ(0)" }}
           />
         </div>
