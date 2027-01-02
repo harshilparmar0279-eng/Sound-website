@@ -74,7 +74,7 @@ function WallpapersBox() {
             key={s}
             type="button"
             onClick={() => setSource(s)}
-            className={`micro-label swiss-border cursor-pointer border px-3 py-1.5 transition-colors ${
+            className={`swiss-stagger-btn micro-label swiss-border cursor-pointer border px-3 py-1.5 transition-colors will-change-transform ${
               source === s
                 ? "bg-[#111111] text-[#D4FF3E]"
                 : "bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-raised)]"
@@ -87,7 +87,7 @@ function WallpapersBox() {
 
       <div
         ref={containerRef}
-        className={`swiss-border relative w-full max-w-5xl overflow-hidden border bg-[#111111] ${
+        className={`swiss-video-frame swiss-border relative w-full max-w-5xl overflow-hidden border bg-[#111111] will-change-transform ${
           source === "4K" ? "aspect-[1280/678]" : "aspect-[1644/642]"
         }`}
         style={{ contain: "layout paint" }}
@@ -202,7 +202,7 @@ function WeatherBox() {
               key={w}
               type="button"
               onClick={() => setWeather(w)}
-              className={`micro-label swiss-border cursor-pointer border px-2.5 py-1 text-[10px] ${
+              className={`swiss-stagger-btn micro-label swiss-border cursor-pointer border px-2.5 py-1 text-[10px] will-change-transform ${
                 weather === w
                   ? "bg-[#111111] text-[#D4FF3E]"
                   : "bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-raised)]"
@@ -214,7 +214,7 @@ function WeatherBox() {
         </div>
 
         <div
-          className="swiss-border relative aspect-[1560/168] w-full max-w-5xl overflow-hidden border bg-[#111111]"
+          className="swiss-video-frame swiss-border relative aspect-[1560/168] w-full max-w-5xl overflow-hidden border bg-[#111111] will-change-transform"
           style={{ contain: "layout paint" }}
         >
           <video
@@ -277,6 +277,10 @@ export function SwissBentoGrid() {
               scale: 1,
               clipPath: "inset(0% 0% 0% 0%)",
             });
+            gsap.set(
+              row.querySelectorAll(".swiss-stagger-btn, .swiss-video-frame"),
+              { opacity: 1, y: 0, scale: 1, clipPath: "inset(0% 0% 0% 0%)" }
+            );
             gsap.set(row.querySelectorAll(".swiss-lime-footer"), {
               scaleX: 1,
             });
@@ -304,14 +308,58 @@ export function SwissBentoGrid() {
                 ease: "none",
                 scrollTrigger: {
                   trigger: row,
-                  start: "top 90%",
-                  end: "top 45%",
+                  start: "top 92%",
+                  end: "top 58%",
                   scrub: 0.9,
                   fastScrollEnd: false,
                 },
               }
             );
           }
+
+          const btns = row.querySelectorAll<HTMLElement>(".swiss-stagger-btn");
+          if (btns.length > 0) {
+            gsap.fromTo(
+              btns,
+              { opacity: 0, y: 18, scale: 0.93 },
+              {
+                opacity: 1,
+                y: 0,
+                scale: 1,
+                stagger: 0.05,
+                ease: "none",
+                scrollTrigger: {
+                  trigger: row,
+                  start: "top 88%",
+                  end: "top 55%",
+                  scrub: 0.85,
+                  fastScrollEnd: false,
+                },
+              }
+            );
+          }
+
+          const videoFrames =
+            row.querySelectorAll<HTMLElement>(".swiss-video-frame");
+          videoFrames.forEach((vf) => {
+            gsap.fromTo(
+              vf,
+              { opacity: 0, scale: 0.93, clipPath: "inset(10% 0% 10% 0%)" },
+              {
+                opacity: 1,
+                scale: 1,
+                clipPath: "inset(0% 0% 0% 0%)",
+                ease: "none",
+                scrollTrigger: {
+                  trigger: vf,
+                  start: "top 92%",
+                  end: "top 58%",
+                  scrub: 0.9,
+                  fastScrollEnd: false,
+                },
+              }
+            );
+          });
 
           const limeFooters =
             row.querySelectorAll<HTMLElement>(".swiss-lime-footer");
@@ -324,8 +372,8 @@ export function SwissBentoGrid() {
                 ease: "none",
                 scrollTrigger: {
                   trigger: row,
-                  start: "top 75%",
-                  end: "top 40%",
+                  start: "top 78%",
+                  end: "top 48%",
                   scrub: 0.9,
                   fastScrollEnd: false,
                 },
@@ -384,7 +432,7 @@ export function SwissBentoGrid() {
               ].map((pill) => (
                 <span
                   key={pill}
-                  className="micro-label border border-[#111111] bg-[#FFFFFF] px-3 py-2 text-center text-[#111111]"
+                  className="swiss-stagger-btn micro-label border border-[#111111] bg-[#FFFFFF] px-3 py-2 text-center text-[#111111] will-change-transform"
                 >
                   {pill}
                 </span>

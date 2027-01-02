@@ -88,39 +88,70 @@ export function SwissHero() {
           return;
         }
 
-        // Subtle Hero top-row parallax glide on scroll down (reverses on scroll up)
+        // Subtle Hero top-row parallax & fade on scroll down (reverses on scroll up)
         if (topSplitRef.current) {
           gsap.fromTo(
             topSplitRef.current,
-            { scale: 1, y: 0 },
+            { scale: 1, y: 0, opacity: 1 },
             {
               scale: 0.96,
-              y: -18,
+              y: -24,
+              opacity: 0.25,
               ease: "none",
               scrollTrigger: {
                 trigger: topSplitRef.current,
                 start: "top top",
                 end: "bottom top",
-                scrub: 1,
+                scrub: 0.8,
               },
             }
           );
         }
 
-        // Bidirectional video unmask & scale on enter
+        // Staggered bidirectional scroll scrub for lyric mode buttons (Sketch, Fly-Through, Bloom, Big Words, Stars, Code)
+        if (stageSectionRef.current) {
+          const modeBtns =
+            stageSectionRef.current.querySelectorAll<HTMLElement>(
+              ".lyric-mode-btn"
+            );
+          if (modeBtns.length > 0) {
+            gsap.fromTo(
+              modeBtns,
+              { opacity: 0, y: 20, scale: 0.92 },
+              {
+                opacity: 1,
+                y: 0,
+                scale: 1,
+                stagger: 0.05,
+                ease: "none",
+                scrollTrigger: {
+                  trigger: stageSectionRef.current,
+                  start: "top 92%",
+                  end: "top 58%",
+                  scrub: 0.8,
+                  fastScrollEnd: false,
+                },
+              }
+            );
+          }
+        }
+
+        // Bidirectional video unmask, opacity & scale on enter (reverses on scroll up)
         if (frameRef.current) {
           gsap.fromTo(
             frameRef.current,
-            { scale: 0.88, clipPath: "inset(10% 6% 10% 6%)" },
+            { opacity: 0, scale: 0.88, clipPath: "inset(10% 6% 10% 6%)" },
             {
+              opacity: 1,
               scale: 1,
               clipPath: "inset(0% 0% 0% 0%)",
               ease: "none",
               scrollTrigger: {
                 trigger: stageSectionRef.current,
                 start: "top 90%",
-                end: "top 35%",
-                scrub: 1,
+                end: "top 40%",
+                scrub: 0.9,
+                fastScrollEnd: false,
               },
             }
           );
@@ -284,7 +315,7 @@ export function SwissHero() {
                     key={m}
                     type="button"
                     onClick={() => handleSelectMode(m, idx)}
-                    className={`micro-label swiss-border cursor-pointer border px-3 py-1.5 transition-colors ${
+                    className={`lyric-mode-btn micro-label swiss-border cursor-pointer border px-3 py-1.5 transition-colors will-change-transform ${
                       mode === m
                         ? "bg-[#D4FF3E] text-[#111111]"
                         : "bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-raised)]"

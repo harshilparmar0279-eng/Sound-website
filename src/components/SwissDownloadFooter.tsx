@@ -1,6 +1,8 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Check, Copy } from "lucide-react";
 import { appConfig } from "@/config/app";
 import { useDownloads } from "./DownloadProvider";
@@ -11,6 +13,50 @@ export function SwissDownloadFooter() {
   const { hasDownloaded, triggerDownload } = useDownloads();
   const [copied, setCopied] = useState(false);
   const subRef = useRef<HTMLDivElement>(null);
+  const ctaBtnRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    gsap.registerPlugin(ScrollTrigger);
+    const btn = ctaBtnRef.current;
+    if (!btn) return;
+
+    const mm = gsap.matchMedia();
+    mm.add(
+      {
+        motion: "(prefers-reduced-motion: no-preference)",
+        reduced: "(prefers-reduced-motion: reduce)",
+      },
+      (context) => {
+        const { reduced } = context.conditions as {
+          motion: boolean;
+          reduced: boolean;
+        };
+        if (reduced) {
+          gsap.set(btn, { opacity: 1, y: 0, scale: 1 });
+          return;
+        }
+        gsap.fromTo(
+          btn,
+          { opacity: 0, y: 24, scale: 0.96 },
+          {
+            opacity: 1,
+            y: 0,
+            scale: 1,
+            ease: "none",
+            scrollTrigger: {
+              trigger: btn,
+              start: "top 98%",
+              end: "bottom 96%",
+              scrub: 0.8,
+              fastScrollEnd: false,
+            },
+          }
+        );
+      }
+    );
+
+    return () => mm.revert();
+  }, []);
 
   const handleCopy = async () => {
     const link =
@@ -57,9 +103,10 @@ export function SwissDownloadFooter() {
         <div className="flex flex-col justify-center gap-6">
           <div>
             <button
+              ref={ctaBtnRef}
               type="button"
               onClick={() => triggerDownload("footer")}
-              className="w-full cursor-pointer border-2 border-[#111111] bg-[#D4FF3E] px-6 py-5 text-center text-sm font-bold tracking-[0.08em] text-[#111111] uppercase shadow-[4px_4px_0px_#111111] transition-[transform,background-color,color] duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-[#111111] hover:text-[#D4FF3E]"
+              className="w-full cursor-pointer border-2 border-[#111111] bg-[#D4FF3E] px-6 py-5 text-center text-sm font-bold tracking-[0.08em] text-[#111111] uppercase shadow-[4px_4px_0px_#111111] transition-[background-color,color] duration-150 will-change-transform hover:bg-[#111111] hover:text-[#D4FF3E]"
             >
               DOWNLOAD FREE (.MSI)
             </button>
