@@ -76,7 +76,7 @@ export function Preloader() {
 
   return (
     <div
-      aria-label="Loading Music Companion"
+      aria-label="Loading Kinetics"
       className="swiss-border fixed inset-0 z-[9999] flex flex-col items-center justify-center border-b bg-[var(--bg-page)] px-6 text-[var(--text-primary)] will-change-[transform,opacity]"
       style={{
         opacity: exiting ? 0 : 1,
@@ -88,6 +88,9 @@ export function Preloader() {
       }}
     >
       <div className="flex flex-col items-center justify-center gap-4 text-center">
+        <span className="micro-label tracking-[0.14em] text-[var(--text-secondary)]">
+          KINETICS
+        </span>
         <span className="micro-label border border-[#111111] bg-[#D4FF3E] px-2.5 py-1 text-[#111111]">
           {activeLine}
         </span>

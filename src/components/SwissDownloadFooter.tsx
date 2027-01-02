@@ -38,7 +38,7 @@ export function SwissDownloadFooter() {
           </h2>
 
           <div className="mt-6 flex flex-wrap gap-2">
-            {["WIN 10/11", "64-BIT", "~8 MB"].map((tag) => (
+            {["KINETICS", "WIN 10/11", "64-BIT", "~8 MB"].map((tag) => (
               <span
                 key={tag}
                 className="swiss-border font-mono-num border bg-[var(--bg-raised)] px-3 py-1 text-xs font-bold text-[var(--text-primary)]"

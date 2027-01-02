@@ -1,5 +1,5 @@
 export const appConfig = {
-  name: "Music Companion",
+  name: "Kinetics",
   tagline: "Turn Your Windows Desktop Into a Living Music Stage.",
   techStack: "Tauri v2 + Rust",
   downloadUrl:

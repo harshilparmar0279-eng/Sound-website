@@ -16,7 +16,7 @@ const FAQS = [
   },
   {
     q: "Does it lag low-end PCs?",
-    a: "No. Music Companion is compiled natively in Rust with Tauri v2 (~8 MB installer). It idles under 0.5% CPU and automatically pauses heavy shaders whenever you launch a fullscreen game.",
+    a: "No. Kinetics is compiled natively in Rust with Tauri v2 (~8 MB installer). It idles under 0.5% CPU and automatically pauses heavy shaders whenever you launch a fullscreen game.",
   },
   {
     q: "Why does Windows SmartScreen show up?",
@@ -144,7 +144,7 @@ export function FinalCtaFooter() {
         <footer className="mt-20 flex flex-col items-center justify-between gap-4 border-t border-white/[0.08] pt-8 text-xs text-zinc-500 sm:flex-row">
           <div className="flex items-center gap-2 text-zinc-300">
             <span className="h-2 w-2 rounded-full bg-[#f43f5e]" />
-            <span className="font-semibold">Music Companion</span>
+            <span className="font-semibold">Kinetics</span>
             <span className="text-zinc-600">·</span>
             <span>Native Tauri v2 + Rust Windows App</span>
           </div>

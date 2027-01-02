@@ -29,7 +29,7 @@ export function SwissNavbar() {
             ♫
           </span>
           <span className="micro-label whitespace-nowrap">
-            MUSIC COMPANION
+            KINETICS
           </span>
         </a>
 

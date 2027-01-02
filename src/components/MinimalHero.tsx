@@ -130,7 +130,7 @@ export function MinimalHero() {
               <span className="h-2.5 w-[2px] rounded-full bg-[#f43f5e]" />
             </span>
           </span>
-          <span>Music Companion</span>
+          <span>Kinetics</span>
         </a>
 
         <nav className="hidden items-center gap-8 sm:flex">

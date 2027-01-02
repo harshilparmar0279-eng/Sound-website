@@ -25,9 +25,16 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "MUSIC COMPANION — Free Windows 10/11 Desktop App",
+  title: "Kinetics — Free Windows 10/11 Desktop App",
   description:
-    "22 synced lyric styles, 4K live wallpapers, desktop weather effects & Pro Studio EQ. ~8 MB native Rust for Windows 10/11. 100% free.",
+    "Kinetics brings 22 synced lyric styles, 4K live wallpapers, desktop weather effects & Pro Studio EQ to Windows 10/11. ~8 MB native Rust. 100% free.",
+  openGraph: {
+    title: "Kinetics — Free Windows 10/11 Desktop App",
+    description:
+      "Kinetics brings 22 synced lyric styles, 4K live wallpapers, desktop weather effects & Pro Studio EQ to Windows 10/11. ~8 MB native Rust. 100% free.",
+    siteName: "Kinetics",
+    type: "website",
+  },
 };
 
 const gaId = process.env.NEXT_PUBLIC_GA_ID?.trim();

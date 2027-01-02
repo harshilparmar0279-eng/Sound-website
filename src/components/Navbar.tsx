@@ -54,7 +54,7 @@ export function Navbar() {
             ♫
           </span>
           <span className="text-base font-bold tracking-tight whitespace-nowrap">
-            Music Companion
+            Kinetics
           </span>
         </a>
 

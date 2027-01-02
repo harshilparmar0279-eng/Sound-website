@@ -7,7 +7,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 gsap.registerPlugin(ScrollTrigger);
 
 const TICKER_TEXT =
-  "22 SYNCED LYRIC STYLES • 4K LIVE WALLPAPERS • 100% FREE WINDOWS APP • ~8 MB NATIVE RUST • ZERO ADS • ";
+  "KINETICS • 22 SYNCED LYRIC STYLES • 4K LIVE WALLPAPERS • 100% FREE WINDOWS APP • ~8 MB NATIVE RUST • ZERO ADS • ";
 
 export function SwissTicker({
   position = "top",

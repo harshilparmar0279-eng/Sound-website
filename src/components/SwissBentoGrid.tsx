@@ -7,67 +7,31 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 gsap.registerPlugin(ScrollTrigger);
 
 /* =========================================================
-   Box A: 4K Live Wallpapers (Animated Canvas Horizon Preview)
+   Box A: 4K Live Wallpapers (100% Video-Backed, Zero-Lag)
    ========================================================= */
 function WallpapersBox() {
-  const [source, setSource] = useState<"4K" | "HD" | "SAVED ON PC">("4K");
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [source, setSource] = useState<"4K" | "SAVED ON PC">("4K");
+  const videoRef = useRef<HTMLVideoElement>(null);
 
+  // Smooth zero-lag playback: GPU layer + pause automatically when scrolled offscreen
   useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-
-    let rafId = 0;
-    let last = 0;
-    let t = 0;
-    let visible = true;
-    const w = (canvas.width = 480);
-    const h = (canvas.height = 160);
+    const v = videoRef.current;
+    if (!v) return;
 
     const obs = new IntersectionObserver(
       ([entry]) => {
-        visible = entry.isIntersecting;
-      },
-      { threshold: 0.1 }
-    );
-    obs.observe(canvas);
-
-    const draw = (now: number) => {
-      rafId = window.requestAnimationFrame(draw);
-      if (!visible || now - last < 1000 / 12) return;
-      last = now;
-      t += source === "4K" ? 0.09 : source === "HD" ? 0.06 : 0.035;
-
-      ctx.fillStyle = "#111111";
-      ctx.fillRect(0, 0, w, h);
-
-      const bands = [
-        { y: 62, amp: 14, freq: 0.018, color: "rgba(190, 227, 255, 0.35)" },
-        { y: 92, amp: 12, freq: 0.022, color: "rgba(212, 255, 62, 0.45)" },
-        { y: 120, amp: 10, freq: 0.025, color: "rgba(190, 227, 255, 0.85)" },
-      ];
-
-      bands.forEach((b, idx) => {
-        ctx.beginPath();
-        ctx.moveTo(0, h);
-        for (let x = 0; x <= w; x += 12) {
-          ctx.lineTo(x, b.y + Math.sin(x * b.freq + t + idx * 1.3) * b.amp);
+        if (entry.isIntersecting) {
+          void v.play().catch(() => {});
+        } else {
+          v.pause();
         }
-        ctx.lineTo(w, h);
-        ctx.closePath();
-        ctx.fillStyle = b.color;
-        ctx.fill();
-      });
-    };
+      },
+      { threshold: 0.15 }
+    );
 
-    rafId = window.requestAnimationFrame(draw);
-    return () => {
-      obs.disconnect();
-      window.cancelAnimationFrame(rafId);
-    };
-  }, [source]);
+    obs.observe(v);
+    return () => obs.disconnect();
+  }, []);
 
   return (
     <div className="flex h-full flex-col justify-between p-6 sm:p-8 lg:p-10">
@@ -76,12 +40,12 @@ function WallpapersBox() {
           4K LIVE WALLPAPERS
         </h3>
         <p className="mt-1.5 text-xs font-medium text-[var(--text-secondary)]">
-          Dual-source stream with instant local library
+          4K live stream with instant local library
         </p>
       </div>
 
       <div className="my-5 flex flex-wrap gap-2">
-        {(["HD", "4K", "SAVED ON PC"] as const).map((s) => (
+        {(["4K", "SAVED ON PC"] as const).map((s) => (
           <button
             key={s}
             type="button"
@@ -97,18 +61,25 @@ function WallpapersBox() {
         ))}
       </div>
 
-      <div className="swiss-border relative h-40 overflow-hidden border bg-[#111111]">
-        <canvas
-          ref={canvasRef}
-          className="pointer-events-none absolute inset-0 h-full w-full"
+      <div
+        className="swiss-border relative h-40 overflow-hidden border bg-[#111111]"
+        style={{ contain: "layout paint" }}
+      >
+        <video
+          ref={videoRef}
+          src="/videos/wallpapers/live.mp4"
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="auto"
+          disablePictureInPicture
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover will-change-transform"
+          style={{ transform: "translateZ(0)" }}
         />
         <div className="relative z-10 flex h-full items-end justify-between p-4">
           <span className="border border-[#111111] bg-[#FFFFFF] px-2.5 py-1 font-mono-num text-[11px] font-bold text-[#111111]">
-            {source === "4K"
-              ? "3840×2160"
-              : source === "HD"
-              ? "1920×1080"
-              : "LOCAL CACHE"}
+            {source === "4K" ? "3840×2160" : "LOCAL CACHE"}
           </span>
           <span className="border border-[#111111] bg-[#D4FF3E] px-2 py-0.5 font-mono-num text-[10px] font-bold text-[#111111]">
             LIVE STREAM

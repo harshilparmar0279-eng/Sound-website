@@ -111,7 +111,7 @@ export function EditorialDownloadFooter() {
                   isLight ? "text-zinc-600" : "text-zinc-400"
                 }`}
               >
-                Open on your Windows PC to install Music Companion.
+                Open on your Windows PC to install Kinetics.
               </p>
               <button
                 type="button"
@@ -152,7 +152,7 @@ export function EditorialDownloadFooter() {
                 isLight ? "text-[#111216]" : "text-white"
               }`}
             >
-              Music Companion
+              Kinetics
             </span>
             <span className="font-mono-num rounded-full border border-current/15 px-2 py-0.5 text-[10px]">
               {appConfig.version}
