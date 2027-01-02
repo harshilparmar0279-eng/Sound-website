@@ -338,7 +338,7 @@ export function SwissBentoGrid() {
 
         rows.forEach((row, rowIdx) => {
           const isBottomRow = rowIdx === rows.length - 1;
-          const endPoint = isBottomRow ? "top 75%" : "top 62%";
+          const endPoint = isBottomRow ? "+=160" : "top 62%";
 
           if (!isBottomRow) {
             const inners = row.querySelectorAll<HTMLElement>(".swiss-box-inner");
@@ -463,7 +463,7 @@ export function SwissBentoGrid() {
               <ScrollSplitText
                 as="h3"
                 mode="scroll"
-                end="top 75%"
+                end="+=160"
                 lines={["WINDOWS CUSTOMIZATION"]}
                 subRef={customSubRef}
                 className="font-display text-2xl font-bold sm:text-3xl"

@@ -45,9 +45,9 @@ export function SwissDownloadFooter() {
             ease: "none",
             scrollTrigger: {
               trigger: btn,
-              start: "top 99%",
-              end: "top 82%",
-              scrub: 0.7,
+              start: "top 98%",
+              end: "+=110",
+              scrub: 0.6,
               fastScrollEnd: false,
             },
           }
@@ -81,7 +81,7 @@ export function SwissDownloadFooter() {
           <ScrollSplitText
             as="h2"
             mode="scroll"
-            end="top 80%"
+            end="+=140"
             lines={["100% FREE · ZERO ADS"]}
             subRef={subRef}
             className="font-display text-4xl font-bold sm:text-6xl"
