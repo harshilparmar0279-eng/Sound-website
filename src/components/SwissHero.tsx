@@ -15,6 +15,7 @@ type LyricMode = (typeof LYRIC_MODES)[number];
 
 const LYRIC_VIDEO_MAP: Partial<Record<LyricMode, string>> = {
   "Fly-Through": "/videos/lyrics/flythrough.mp4",
+  "Big Words": "/videos/lyrics/big-words.mp4",
 };
 
 const HERO_LINES = [
