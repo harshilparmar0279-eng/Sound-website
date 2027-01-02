@@ -91,8 +91,14 @@ export function AboutPageContent() {
           servicesSectionRef.current?.querySelectorAll<HTMLElement>(
             ".about-service-card"
           ) ?? [];
+        const serviceTexts =
+          servicesSectionRef.current?.querySelectorAll<HTMLElement>(
+            ".about-service-text"
+          ) ?? [];
         const creatorInner =
           creatorRef.current?.querySelector<HTMLElement>(".about-creator-inner");
+        const creatorBadge =
+          creatorRef.current?.querySelector<HTMLElement>(".about-creator-badge");
         const formItems =
           formSectionRef.current?.querySelectorAll<HTMLElement>(
             ".about-form-anim"
@@ -105,8 +111,19 @@ export function AboutPageContent() {
             scale: 1,
             clipPath: "inset(0% 0% 0% 0%)",
           });
+          gsap.set(serviceTexts, {
+            opacity: 1,
+            y: 0,
+            clipPath: "inset(0% 0% 0% 0%)",
+          });
           if (creatorInner) gsap.set(creatorInner, { opacity: 1, y: 0, scaleX: 1 });
-          gsap.set(formItems, { opacity: 1, y: 0, scale: 1 });
+          if (creatorBadge) gsap.set(creatorBadge, { opacity: 1, y: 0, scale: 1 });
+          gsap.set(formItems, {
+            opacity: 1,
+            y: 0,
+            scale: 1,
+            clipPath: "inset(0% 0% 0% 0%)",
+          });
           return;
         }
 
@@ -137,6 +154,31 @@ export function AboutPageContent() {
           );
         }
 
+        if (serviceTexts.length > 0 && servicesSectionRef.current) {
+          gsap.fromTo(
+            serviceTexts,
+            {
+              opacity: 0,
+              y: 22,
+              clipPath: "inset(100% 0% 0% 0%)",
+            },
+            {
+              opacity: 1,
+              y: 0,
+              clipPath: "inset(0% 0% 0% 0%)",
+              stagger: 0.05,
+              ease: "none",
+              scrollTrigger: {
+                trigger: servicesSectionRef.current,
+                start: "top 90%",
+                end: "top 50%",
+                scrub: 0.8,
+                fastScrollEnd: false,
+              },
+            }
+          );
+        }
+
         if (creatorInner && creatorRef.current) {
           gsap.fromTo(
             creatorInner,
@@ -157,20 +199,46 @@ export function AboutPageContent() {
           );
         }
 
-        if (formItems.length > 0 && formSectionRef.current) {
+        if (creatorBadge && creatorRef.current) {
           gsap.fromTo(
-            formItems,
-            { opacity: 0, y: 22, scale: 0.97 },
+            creatorBadge,
+            { opacity: 0, y: 16, scale: 0.92 },
             {
               opacity: 1,
               y: 0,
               scale: 1,
+              ease: "none",
+              scrollTrigger: {
+                trigger: creatorRef.current,
+                start: "top 95%",
+                end: "+=120",
+                scrub: 0.75,
+                fastScrollEnd: false,
+              },
+            }
+          );
+        }
+
+        if (formItems.length > 0 && formSectionRef.current) {
+          gsap.fromTo(
+            formItems,
+            {
+              opacity: 0,
+              y: 24,
+              scale: 0.97,
+              clipPath: "inset(12% 0% 0% 0%)",
+            },
+            {
+              opacity: 1,
+              y: 0,
+              scale: 1,
+              clipPath: "inset(0% 0% 0% 0%)",
               stagger: 0.05,
               ease: "none",
               scrollTrigger: {
                 trigger: formSectionRef.current,
                 start: "top 96%",
-                end: "+=200",
+                end: "+=180",
                 scrub: 0.75,
                 fastScrollEnd: false,
               },
@@ -350,7 +418,7 @@ export function AboutPageContent() {
               }`}
             >
               <div>
-                <span className="font-mono-num inline-block border border-[#111111] bg-[#D4FF3E] px-2.5 py-0.5 text-[10px] font-bold text-[#111111]">
+                <span className="about-service-text font-mono-num inline-block border border-[#111111] bg-[#D4FF3E] px-2.5 py-0.5 text-[10px] font-bold text-[#111111] will-change-transform">
                   {item.tag}
                 </span>
                 <ScrollSplitText
@@ -360,7 +428,7 @@ export function AboutPageContent() {
                   lines={[item.title]}
                   className="font-display mt-4 text-2xl font-bold sm:text-3xl"
                 />
-                <p className="mt-2 text-xs font-medium leading-relaxed text-[var(--text-secondary)] sm:text-sm">
+                <p className="about-service-text mt-2 text-xs font-medium leading-relaxed text-[var(--text-secondary)] will-change-transform sm:text-sm">
                   {item.desc}
                 </p>
               </div>
@@ -376,7 +444,7 @@ export function AboutPageContent() {
       >
         <div className="about-creator-inner flex flex-col justify-between gap-4 p-6 will-change-transform sm:p-8 lg:flex-row lg:items-center lg:p-10">
           <div>
-            <span className="micro-label inline-block border border-[#111111] bg-[#FFFFFF] px-2.5 py-1 text-[#111111]">
+            <span className="about-creator-badge micro-label inline-block border border-[#111111] bg-[#FFFFFF] px-2.5 py-1 text-[#111111] will-change-transform">
               THE CREATOR
             </span>
             <ScrollSplitText
