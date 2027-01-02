@@ -443,7 +443,7 @@ export function SwissBentoGrid() {
   return (
     <section
       id="features"
-      className="w-full bg-[var(--bg-surface)] text-[var(--text-primary)]"
+      className="w-full scroll-mt-16 bg-[var(--bg-surface)] text-[var(--text-primary)]"
     >
       {/* Row 1: 4K Live Wallpapers (Full-Width) + Weather Effects Stacked Below */}
       <div ref={row1Ref} className="swiss-border flex flex-col border-b">
@@ -456,7 +456,7 @@ export function SwissBentoGrid() {
       </div>
 
       {/* Row 2: Full-Width Windows Customization Banner (#D4FF3E 10% Accent) */}
-      <div id="specs" ref={row2Ref}>
+      <div id="specs" ref={row2Ref} className="scroll-mt-16">
         <div className="swiss-box swiss-border border-b bg-[#D4FF3E] text-[#111111]">
           <div className="swiss-box-inner flex flex-col justify-between gap-6 p-6 sm:p-8 lg:flex-row lg:items-center lg:p-10">
             <div>

@@ -5,7 +5,6 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useDownloads } from "./DownloadProvider";
 import { ScrollSplitText } from "./ScrollSplitText";
-import { useSmoothScroll } from "./SmoothScrollProvider";
 
 const LYRIC_MODES = [
   "Sketch",
@@ -45,7 +44,6 @@ const BIG_WORDS = ["RHYTHM.", "STATIC.", "MELODY."];
 
 export function SwissHero() {
   const { triggerDownload } = useDownloads();
-  const { scrollTo } = useSmoothScroll();
   const [mode, setMode] = useState<LyricMode>("Sketch");
   const [beat, setBeat] = useState(0);
 
@@ -55,9 +53,6 @@ export function SwissHero() {
   const lyricSubRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
-  const desktopPinTriggerRef = useRef<ScrollTrigger | null>(null);
-  const chapterProgressRef = useRef(0);
-  const isDesktopPinnedRef = useRef(false);
 
   const videoSrc = LYRIC_VIDEO_MAP[mode];
 
@@ -68,28 +63,26 @@ export function SwissHero() {
     return () => window.clearInterval(id);
   }, []);
 
-  // Bidirectional Hero parallax + Desktop pinned scroll-synchronized Lyric Video Stage
+  // Bidirectional Hero parallax + font/box/frame scroll animations (video plays continuously, never scrubbed)
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
     const mm = gsap.matchMedia();
 
     mm.add(
       {
-        desktop: "(min-width: 1024px) and (prefers-reduced-motion: no-preference)",
-        mobile: "(max-width: 1023px) and (prefers-reduced-motion: no-preference)",
+        motion: "(prefers-reduced-motion: no-preference)",
         reduced: "(prefers-reduced-motion: reduce)",
       },
       (context) => {
-        const { desktop, mobile, reduced } = context.conditions as {
-          desktop: boolean;
-          mobile: boolean;
+        const { reduced } = context.conditions as {
+          motion: boolean;
           reduced: boolean;
         };
 
         if (reduced) {
-          isDesktopPinnedRef.current = false;
           if (frameRef.current) {
             gsap.set(frameRef.current, {
+              opacity: 1,
               scale: 1,
               clipPath: "inset(0% 0% 0% 0%)",
             });
@@ -135,8 +128,8 @@ export function SwissHero() {
                 ease: "none",
                 scrollTrigger: {
                   trigger: stageSectionRef.current,
-                  start: "top 92%",
-                  end: "top 58%",
+                  start: "top 94%",
+                  end: "top 68%",
                   scrub: 0.8,
                   fastScrollEnd: false,
                 },
@@ -160,8 +153,8 @@ export function SwissHero() {
                 ease: "none",
                 scrollTrigger: {
                   trigger: stageSectionRef.current,
-                  start: "top 86%",
-                  end: "top 52%",
+                  start: "top 90%",
+                  end: "top 62%",
                   scrub: 0.8,
                   fastScrollEnd: false,
                 },
@@ -170,11 +163,11 @@ export function SwissHero() {
           }
         }
 
-        // Bidirectional video unmask, opacity & scale on enter (reverses on scroll up)
+        // Bidirectional box-frame reveal on enter (video inside plays continuously)
         if (frameRef.current) {
           gsap.fromTo(
             frameRef.current,
-            { opacity: 0, scale: 0.88, clipPath: "inset(10% 6% 10% 6%)" },
+            { opacity: 0, scale: 0.94, clipPath: "inset(8% 0% 8% 0%)" },
             {
               opacity: 1,
               scale: 1,
@@ -182,66 +175,13 @@ export function SwissHero() {
               ease: "none",
               scrollTrigger: {
                 trigger: stageSectionRef.current,
-                start: "top 90%",
-                end: "top 40%",
-                scrub: 0.9,
+                start: "top 92%",
+                end: "top 62%",
+                scrub: 0.85,
                 fastScrollEnd: false,
               },
             }
           );
-        }
-
-        if (desktop && stageSectionRef.current) {
-          isDesktopPinnedRef.current = true;
-          const st = ScrollTrigger.create({
-            trigger: stageSectionRef.current,
-            start: "top 8%",
-            end: "+=1200",
-            pin: true,
-            scrub: 1,
-            onUpdate: (self) => {
-              const p = self.progress;
-              const total = LYRIC_MODES.length;
-              const scaled = Math.min(total - 0.0001, Math.max(0, p * total));
-              const idx = Math.floor(scaled);
-              chapterProgressRef.current = scaled - idx;
-              const targetMode = LYRIC_MODES[idx];
-              setMode((prev) => (prev === targetMode ? prev : targetMode));
-            },
-          });
-          desktopPinTriggerRef.current = st;
-
-          // Damped rAF lerp loop for stutter-free video.currentTime scrubbing on desktop
-          let rafId = 0;
-          const syncVideoFrame = () => {
-            const v = videoRef.current;
-            if (
-              v &&
-              isDesktopPinnedRef.current &&
-              v.readyState >= 2 &&
-              Number.isFinite(v.duration) &&
-              v.duration > 0
-            ) {
-              if (!v.paused) v.pause();
-              const targetTime = chapterProgressRef.current * v.duration;
-              const diff = targetTime - v.currentTime;
-              if (Math.abs(diff) > 0.025) {
-                v.currentTime += diff * 0.22;
-              }
-            }
-            rafId = window.requestAnimationFrame(syncVideoFrame);
-          };
-          rafId = window.requestAnimationFrame(syncVideoFrame);
-
-          return () => {
-            isDesktopPinnedRef.current = false;
-            desktopPinTriggerRef.current = null;
-            window.cancelAnimationFrame(rafId);
-          };
-        }
-
-        if (mobile) {
-          isDesktopPinnedRef.current = false;
         }
       }
     );
@@ -249,10 +189,10 @@ export function SwissHero() {
     return () => mm.revert();
   }, []);
 
-  // Mobile / reduced-motion autoplay-in-view (onEnter play, onLeave pause)
+  // Continuous smooth looping playback (only pauses when scrolled offscreen)
   useEffect(() => {
     const v = videoRef.current;
-    if (!v || !videoSrc || isDesktopPinnedRef.current) return;
+    if (!v || !videoSrc) return;
 
     const obs = new IntersectionObserver(
       ([entry]) => {
@@ -262,22 +202,15 @@ export function SwissHero() {
           v.pause();
         }
       },
-      { threshold: 0.15 }
+      { threshold: 0.1 }
     );
 
     obs.observe(v);
     return () => obs.disconnect();
   }, [videoSrc]);
 
-  const handleSelectMode = (selected: LyricMode, idx: number) => {
-    const st = desktopPinTriggerRef.current;
-    if (st && isDesktopPinnedRef.current) {
-      const targetScroll =
-        st.start + ((idx + 0.15) / LYRIC_MODES.length) * (st.end - st.start);
-      scrollTo(targetScroll);
-    } else {
-      setMode(selected);
-    }
+  const handleSelectMode = (selected: LyricMode) => {
+    setMode(selected);
   };
 
   const line = HERO_LINES[beat];
@@ -326,7 +259,7 @@ export function SwissHero() {
       <div
         id="videos"
         ref={stageSectionRef}
-        className="swiss-border border-b bg-[var(--bg-stage)]"
+        className="swiss-border scroll-mt-16 border-b bg-[var(--bg-stage)]"
       >
         <div className="grid grid-cols-1 bg-[var(--bg-surface)] lg:grid-cols-12">
           {/* Left Column: Title, Copy, Mode Pills & Active Chapter Indicator */}
@@ -347,11 +280,11 @@ export function SwissHero() {
 
                 {/* 6 Mode Switcher Pills */}
                 <div className="mt-6 flex flex-wrap gap-2">
-                  {LYRIC_MODES.map((m, idx) => (
+                  {LYRIC_MODES.map((m) => (
                     <button
                       key={m}
                       type="button"
-                      onClick={() => handleSelectMode(m, idx)}
+                      onClick={() => handleSelectMode(m)}
                       className={`lyric-mode-btn micro-label swiss-border cursor-pointer border px-3 py-1.5 transition-colors will-change-transform ${
                         mode === m
                           ? "bg-[#D4FF3E] text-[#111111]"
