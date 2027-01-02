@@ -10,6 +10,7 @@ import React, {
 import { Check, ExternalLink, X } from "lucide-react";
 import { appConfig, isPlaceholderDownloadUrl } from "@/config/app";
 import { DownloadSource, trackDownload } from "@/lib/analytics";
+import { INSTALLER_FILENAME } from "@/lib/download";
 
 interface DownloadContextValue {
   hasDownloaded: boolean;
@@ -40,7 +41,7 @@ export function DownloadProvider({ children }: { children: React.ReactNode }) {
     }
     const anchor = document.createElement("a");
     anchor.href = url;
-    anchor.setAttribute("download", "Kinetics_3.7.0_x64_en-US.msi");
+    anchor.setAttribute("download", INSTALLER_FILENAME);
     anchor.rel = "noopener noreferrer";
     document.body.appendChild(anchor);
     anchor.click();

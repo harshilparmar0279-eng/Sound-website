@@ -1,10 +1,10 @@
+import { INSTALLER_URL } from "@/lib/download";
+
 export const appConfig = {
   name: "Kinetics",
   tagline: "Turn Your Windows Desktop Into a Living Music Stage.",
   techStack: "Tauri v2 + Rust",
-  downloadUrl:
-    process.env.NEXT_PUBLIC_DOWNLOAD_URL?.trim() ||
-    "/downloads/Kinetics_3.7.0_x64_en-US.msi",
+  downloadUrl: INSTALLER_URL,
   version: process.env.NEXT_PUBLIC_APP_VERSION?.trim() || "v3.7.0",
   fileSize: process.env.NEXT_PUBLIC_FILE_SIZE?.trim() || "~5 MB · Windows 10/11",
   githubReleasesApi: process.env.NEXT_PUBLIC_GITHUB_RELEASES_API?.trim() || "",
