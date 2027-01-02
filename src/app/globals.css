@@ -47,6 +47,19 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* Match dark/light Swiss input surface when browser autofills Name or Gmail ID */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+textarea:-webkit-autofill,
+textarea:-webkit-autofill:hover,
+textarea:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px var(--bg-raised) inset;
+  -webkit-text-fill-color: var(--text-primary);
+  caret-color: var(--text-primary);
+  transition: background-color 9999s ease-in-out 0s;
+}
+
 .font-display {
   font-family: var(--font-display), Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif;
   text-transform: uppercase;

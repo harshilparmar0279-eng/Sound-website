@@ -267,6 +267,10 @@ export function AboutPageContent() {
     if (!problemCategory) {
       next.problemCategory = "Please select the problem you are facing.";
     }
+    if (problemDetails.trim().length < 5) {
+      next.problemDetails =
+        "Please describe your problem (at least 5 characters).";
+    }
     return next;
   };
 
@@ -294,42 +298,29 @@ export function AboutPageContent() {
     setStatus("sending");
 
     try {
-      const res = await fetch(
-        "https://formsubmit.co/ajax/spidermanindian027@gmail.com",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Accept: "application/json",
-          },
-          body: JSON.stringify({
-            name: name.trim(),
-            email: email.trim(),
-            _replyto: email.trim(),
-            problem_category: problemCategory,
-            problem_details:
-              problemDetails.trim() || "(No extra details provided)",
-            _subject: `Kinetics Website Feedback: ${problemCategory}`,
-            _template: "table",
-            _captcha: "false",
-            _honey: honey,
-          }),
-        }
-      );
+      const res = await fetch("/api/feedback", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          name: name.trim(),
+          email: email.trim(),
+          problemCategory,
+          problemDetails: problemDetails.trim(),
+          website: honey,
+        }),
+      });
 
       const data = (await res.json()) as {
-        success?: boolean | string;
-        message?: string;
+        ok?: boolean;
+        error?: string;
       };
 
-      const isDelivered =
-        res.ok && (data.success === true || data.success === "true");
-
-      if (!isDelivered) {
-        console.error("FormSubmit response:", data);
+      if (!res.ok || !data.ok) {
         setErrorMessage(
-          data.message?.trim() ||
-            "Could not send right now. Please try again in a moment."
+          data.error?.trim() ||
+            "Could not send message right now. Please try again."
         );
         setStatus("error");
         return;
@@ -340,10 +331,9 @@ export function AboutPageContent() {
       setEmail("");
       setProblemCategory("");
       setProblemDetails("");
-    } catch (err) {
-      console.error("FormSubmit network error:", err);
+    } catch {
       setErrorMessage(
-        "Network error while reaching FormSubmit. Your text is safe — please try again."
+        "Could not send message right now. Please try again."
       );
       setStatus("error");
     }
@@ -592,13 +582,14 @@ export function AboutPageContent() {
               )}
             </div>
 
-            {/* Describe Your Problem / Any Other Problem (Optional) */}
+            {/* Describe Your Problem / Any Other Problem (Required) */}
             <div className="about-form-anim mt-6 flex flex-col gap-2">
               <label htmlFor="fb-details" className="micro-label">
-                DESCRIBE YOUR PROBLEM / ANY OTHER PROBLEM (OPTIONAL)
+                DESCRIBE YOUR PROBLEM / ANY OTHER PROBLEM *
               </label>
               <textarea
                 id="fb-details"
+                required
                 rows={4}
                 value={problemDetails}
                 onChange={(e) => {
@@ -610,6 +601,11 @@ export function AboutPageContent() {
                 placeholder="Explain your problem in simple words..."
                 className="swiss-border border bg-[var(--bg-raised)] px-4 py-3 text-sm font-medium text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] focus:outline-2 focus:outline-[#D4FF3E]"
               />
+              {errors.problemDetails && (
+                <span className="text-xs font-semibold text-[#e11d48]">
+                  {errors.problemDetails}
+                </span>
+              )}
             </div>
 
             {/* Status Feedback Banners */}
