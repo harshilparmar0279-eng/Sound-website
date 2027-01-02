@@ -37,7 +37,7 @@ export function SwissDownloadFooter() {
         }
         gsap.fromTo(
           btn,
-          { opacity: 0, y: 24, scale: 0.96 },
+          { opacity: 0, y: 20, scale: 0.96 },
           {
             opacity: 1,
             y: 0,
@@ -45,9 +45,9 @@ export function SwissDownloadFooter() {
             ease: "none",
             scrollTrigger: {
               trigger: btn,
-              start: "top 98%",
-              end: "bottom 96%",
-              scrub: 0.8,
+              start: "top 99%",
+              end: "top 82%",
+              scrub: 0.7,
               fastScrollEnd: false,
             },
           }
@@ -81,7 +81,7 @@ export function SwissDownloadFooter() {
           <ScrollSplitText
             as="h2"
             mode="scroll"
-            end="bottom 96%"
+            end="top 80%"
             lines={["100% FREE · ZERO ADS"]}
             subRef={subRef}
             className="font-display text-4xl font-bold sm:text-6xl"

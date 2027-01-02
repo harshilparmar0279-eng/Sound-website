@@ -20,7 +20,7 @@ export function ScrollSplitText({
   className = "",
   mode = "scroll",
   subRef,
-  end = "top 62%",
+  end = "top 70%",
 }: ScrollSplitTextProps) {
   const containerRef = useRef<HTMLHeadingElement>(null);
   const { preloaderDone } = useSmoothScroll();
@@ -90,9 +90,9 @@ export function ScrollSplitText({
         const tl = gsap.timeline({
           scrollTrigger: {
             trigger: el,
-            start: "top 95%",
+            start: "top 96%",
             end,
-            scrub: 0.8,
+            scrub: 0.7,
             fastScrollEnd: false,
           },
         });

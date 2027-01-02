@@ -297,51 +297,56 @@ export function SwissBentoGrid() {
           return;
         }
 
-        rows.forEach((row) => {
-          const inners = row.querySelectorAll<HTMLElement>(".swiss-box-inner");
-          if (inners.length > 0) {
-            gsap.fromTo(
-              inners,
-              {
-                opacity: 0,
-                y: 44,
-                scale: 0.96,
-                clipPath: "inset(12% 0% 0% 0%)",
-              },
-              {
-                opacity: 1,
-                y: 0,
-                scale: 1,
-                clipPath: "inset(0% 0% 0% 0%)",
-                stagger: 0.08,
-                ease: "none",
-                scrollTrigger: {
-                  trigger: row,
-                  start: "top 92%",
-                  end: "top 58%",
-                  scrub: 0.9,
-                  fastScrollEnd: false,
+        rows.forEach((row, rowIdx) => {
+          const isBottomRow = rowIdx === rows.length - 1;
+          const endPoint = isBottomRow ? "top 75%" : "top 62%";
+
+          if (!isBottomRow) {
+            const inners = row.querySelectorAll<HTMLElement>(".swiss-box-inner");
+            if (inners.length > 0) {
+              gsap.fromTo(
+                inners,
+                {
+                  opacity: 0,
+                  y: 36,
+                  scale: 0.97,
+                  clipPath: "inset(10% 0% 0% 0%)",
                 },
-              }
-            );
+                {
+                  opacity: 1,
+                  y: 0,
+                  scale: 1,
+                  clipPath: "inset(0% 0% 0% 0%)",
+                  stagger: 0.08,
+                  ease: "none",
+                  scrollTrigger: {
+                    trigger: row,
+                    start: "top 94%",
+                    end: endPoint,
+                    scrub: 0.8,
+                    fastScrollEnd: false,
+                  },
+                }
+              );
+            }
           }
 
           const btns = row.querySelectorAll<HTMLElement>(".swiss-stagger-btn");
           if (btns.length > 0) {
             gsap.fromTo(
               btns,
-              { opacity: 0, y: 18, scale: 0.93 },
+              { opacity: 0, y: 16, scale: 0.94 },
               {
                 opacity: 1,
                 y: 0,
                 scale: 1,
-                stagger: 0.05,
+                stagger: 0.04,
                 ease: "none",
                 scrollTrigger: {
                   trigger: row,
-                  start: "top 88%",
-                  end: "top 55%",
-                  scrub: 0.85,
+                  start: "top 94%",
+                  end: endPoint,
+                  scrub: 0.75,
                   fastScrollEnd: false,
                 },
               }
@@ -353,7 +358,7 @@ export function SwissBentoGrid() {
           videoFrames.forEach((vf) => {
             gsap.fromTo(
               vf,
-              { opacity: 0, scale: 0.93, clipPath: "inset(10% 0% 10% 0%)" },
+              { opacity: 0, scale: 0.94, clipPath: "inset(8% 0% 8% 0%)" },
               {
                 opacity: 1,
                 scale: 1,
@@ -361,9 +366,9 @@ export function SwissBentoGrid() {
                 ease: "none",
                 scrollTrigger: {
                   trigger: vf,
-                  start: "top 92%",
-                  end: "top 58%",
-                  scrub: 0.9,
+                  start: "top 94%",
+                  end: "top 62%",
+                  scrub: 0.8,
                   fastScrollEnd: false,
                 },
               }
@@ -381,9 +386,9 @@ export function SwissBentoGrid() {
                 ease: "none",
                 scrollTrigger: {
                   trigger: row,
-                  start: "top 78%",
-                  end: "top 48%",
-                  scrub: 0.9,
+                  start: "top 86%",
+                  end: "top 58%",
+                  scrub: 0.8,
                   fastScrollEnd: false,
                 },
               }
@@ -419,6 +424,7 @@ export function SwissBentoGrid() {
               <ScrollSplitText
                 as="h3"
                 mode="scroll"
+                end="top 75%"
                 lines={["WINDOWS CUSTOMIZATION"]}
                 subRef={customSubRef}
                 className="font-display text-2xl font-bold sm:text-3xl"

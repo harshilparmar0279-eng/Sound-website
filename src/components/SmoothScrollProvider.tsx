@@ -71,12 +71,17 @@ export function SmoothScrollProvider({
       });
     }
 
+    const refreshTimer = window.setTimeout(() => {
+      ScrollTrigger.refresh();
+    }, 150);
+
     const onResize = () => {
       ScrollTrigger.refresh();
     };
     window.addEventListener("resize", onResize, { passive: true });
 
     return () => {
+      window.clearTimeout(refreshTimer);
       window.removeEventListener("resize", onResize);
       gsap.ticker.remove(onTick);
       lenis.off("scroll", onLenisScroll);
