@@ -120,19 +120,18 @@ function WallpapersBox() {
 }
 
 /* =========================================================
-   Box B: All 6 Desktop Weather Effects (App-Matched)
+   Box B: 5 Desktop Weather Effects (100% Video-Backed)
    ========================================================= */
 const WEATHER_TYPES = [
   "Snow",
   "Rain",
   "Leaves",
   "Cherry Blossom",
-  "Flowers",
   "Emojis",
 ] as const;
 type WeatherType = (typeof WEATHER_TYPES)[number];
 
-const WEATHER_VIDEO_MAP: Partial<Record<WeatherType, string>> = {
+const WEATHER_VIDEO_MAP: Record<WeatherType, string> = {
   Snow: "/videos/weather/snow.mp4",
   Rain: "/videos/weather/rain.mp4",
   Leaves: "/videos/weather/leaves.mp4",
@@ -142,73 +141,7 @@ const WEATHER_VIDEO_MAP: Partial<Record<WeatherType, string>> = {
 
 function WeatherBox() {
   const [weather, setWeather] = useState<WeatherType>("Rain");
-  const canvasRef = useRef<HTMLCanvasElement>(null);
   const videoSrc = WEATHER_VIDEO_MAP[weather];
-
-  useEffect(() => {
-    if (videoSrc) return;
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-
-    let rafId = 0;
-    let visible = true;
-    const w = (canvas.width = 480);
-    const h = (canvas.height = 160);
-    const pts = Array.from({ length: 24 }, (_, i) => ({
-      x: (i * 43) % w,
-      y: (i * 29) % h,
-      vy: 0.8 + (i % 4) * 0.4,
-      vx: ((i % 3) - 1) * 0.35,
-      rot: i * 0.4,
-      size: 3 + (i % 3) * 1.5,
-      flower: ["✿", "❀", "❁"][i % 3],
-    }));
-
-    const obs = new IntersectionObserver(
-      ([entry]) => {
-        visible = entry.isIntersecting;
-      },
-      { threshold: 0.1 }
-    );
-    obs.observe(canvas);
-
-    const draw = () => {
-      rafId = window.requestAnimationFrame(draw);
-      if (!visible) return;
-
-      ctx.fillStyle = "#111111";
-      ctx.fillRect(0, 0, w, h);
-
-      for (const p of pts) {
-        p.y += p.vy;
-        p.x += p.vx;
-        p.rot += 0.02;
-
-        if (p.y > h + 12) {
-          p.y = -8;
-          p.x = (p.x + w) % w;
-        }
-        if (p.x < -12) p.x = w + 8;
-        if (p.x > w + 12) p.x = -8;
-
-        ctx.save();
-        ctx.translate(p.x, p.y);
-        ctx.rotate(p.rot * 0.5);
-        ctx.fillStyle = "#FFB4C2";
-        ctx.font = `${Math.round(p.size * 2.5)}px sans-serif`;
-        ctx.fillText(p.flower, -5, 5);
-        ctx.restore();
-      }
-    };
-
-    rafId = window.requestAnimationFrame(draw);
-    return () => {
-      obs.disconnect();
-      window.cancelAnimationFrame(rafId);
-    };
-  }, [weather, videoSrc]);
 
   return (
     <div className="flex h-full flex-col justify-between">
@@ -240,20 +173,16 @@ function WeatherBox() {
         </div>
 
         <div className="swiss-border relative h-40 w-full overflow-hidden border bg-[#111111]">
-          {videoSrc ? (
-            <video
-              key={videoSrc}
-              src={videoSrc}
-              autoPlay
-              muted
-              loop
-              playsInline
-              preload="metadata"
-              className="h-full w-full object-cover"
-            />
-          ) : (
-            <canvas ref={canvasRef} className="h-full w-full" />
-          )}
+          <video
+            key={videoSrc}
+            src={videoSrc}
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="metadata"
+            className="h-full w-full object-cover"
+          />
         </div>
       </div>
 
