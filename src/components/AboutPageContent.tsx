@@ -57,6 +57,7 @@ export function AboutPageContent() {
   const heroSubRef = useRef<HTMLDivElement>(null);
   const servicesSectionRef = useRef<HTMLElement>(null);
   const creatorRef = useRef<HTMLElement>(null);
+  const creatorSubRef = useRef<HTMLParagraphElement>(null);
   const formSectionRef = useRef<HTMLElement>(null);
   const formSubRef = useRef<HTMLDivElement>(null);
 
@@ -352,9 +353,13 @@ export function AboutPageContent() {
                 <span className="font-mono-num inline-block border border-[#111111] bg-[#D4FF3E] px-2.5 py-0.5 text-[10px] font-bold text-[#111111]">
                   {item.tag}
                 </span>
-                <h3 className="font-display mt-4 text-2xl font-bold sm:text-3xl">
-                  {item.title}
-                </h3>
+                <ScrollSplitText
+                  as="h3"
+                  mode="scroll"
+                  end="+=140"
+                  lines={[item.title]}
+                  className="font-display mt-4 text-2xl font-bold sm:text-3xl"
+                />
                 <p className="mt-2 text-xs font-medium leading-relaxed text-[var(--text-secondary)] sm:text-sm">
                   {item.desc}
                 </p>
@@ -374,11 +379,19 @@ export function AboutPageContent() {
             <span className="micro-label inline-block border border-[#111111] bg-[#FFFFFF] px-2.5 py-1 text-[#111111]">
               THE CREATOR
             </span>
-            <h2 className="font-display mt-3 text-3xl font-bold sm:text-5xl">
-              Created by Harshil Parmar
-            </h2>
+            <ScrollSplitText
+              as="h2"
+              mode="scroll"
+              end="+=140"
+              lines={["Created by Harshil Parmar"]}
+              subRef={creatorSubRef}
+              className="font-display mt-3 text-3xl font-bold sm:text-5xl"
+            />
           </div>
-          <p className="max-w-md text-sm font-semibold leading-relaxed text-[#111111] sm:text-base">
+          <p
+            ref={creatorSubRef}
+            className="max-w-md text-sm font-semibold leading-relaxed text-[#111111] sm:text-base"
+          >
             Built with care to give every Windows user a better music experience.
           </p>
         </div>
