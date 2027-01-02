@@ -35,6 +35,7 @@ export function SwissDownloadFooter() {
           <ScrollSplitText
             as="h2"
             mode="scroll"
+            end="bottom 96%"
             lines={["100% FREE · ZERO ADS"]}
             subRef={subRef}
             className="font-display text-4xl font-bold sm:text-6xl"

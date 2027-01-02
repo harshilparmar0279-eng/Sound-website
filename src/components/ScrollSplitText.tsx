@@ -11,6 +11,7 @@ interface ScrollSplitTextProps {
   className?: string;
   mode?: "hero" | "scroll";
   subRef?: React.RefObject<HTMLElement | null>;
+  end?: string;
 }
 
 export function ScrollSplitText({
@@ -19,6 +20,7 @@ export function ScrollSplitText({
   className = "",
   mode = "scroll",
   subRef,
+  end = "top 62%",
 }: ScrollSplitTextProps) {
   const containerRef = useRef<HTMLHeadingElement>(null);
   const { preloaderDone } = useSmoothScroll();
@@ -88,8 +90,8 @@ export function ScrollSplitText({
         const tl = gsap.timeline({
           scrollTrigger: {
             trigger: el,
-            start: "top 92%",
-            end: "top 48%",
+            start: "top 95%",
+            end,
             scrub: 0.8,
             fastScrollEnd: false,
           },
@@ -117,7 +119,7 @@ export function ScrollSplitText({
     );
 
     return () => mm.revert();
-  }, [mode, preloaderDone, subRef]);
+  }, [end, mode, preloaderDone, subRef]);
 
   return (
     <Tag
@@ -139,7 +141,7 @@ export function ScrollSplitText({
                   {Array.from(word).map((ch, chIdx) => (
                     <span
                       key={`${ch}-${chIdx}`}
-                      className="inline-block overflow-hidden align-top"
+                      className="inline-block overflow-hidden py-[0.06em] align-top"
                     >
                       <span className="split-char inline-block will-change-transform">
                         {ch}
