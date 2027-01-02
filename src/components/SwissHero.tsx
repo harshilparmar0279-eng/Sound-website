@@ -14,6 +14,7 @@ const LYRIC_MODES = [
 type LyricMode = (typeof LYRIC_MODES)[number];
 
 const LYRIC_VIDEO_MAP: Partial<Record<LyricMode, string>> = {
+  Sketch: "/videos/lyrics/sketch.mp4",
   "Fly-Through": "/videos/lyrics/flythrough.mp4",
   Bloom: "/videos/lyrics/bloom.mp4",
   "Big Words": "/videos/lyrics/big-words.mp4",
