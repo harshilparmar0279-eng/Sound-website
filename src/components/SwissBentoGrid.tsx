@@ -10,28 +10,46 @@ import { ScrollSplitText } from "./ScrollSplitText";
    ========================================================= */
 function WallpapersBox() {
   const [source, setSource] = useState<"4K" | "SAVED ON PC">("4K");
-  const videoRef = useRef<HTMLVideoElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const liveVideoRef = useRef<HTMLVideoElement>(null);
+  const savedVideoRef = useRef<HTMLVideoElement>(null);
+  const isVisibleRef = useRef(false);
   const subRef = useRef<HTMLDivElement>(null);
 
-  // Smooth zero-lag playback: GPU layer + pause automatically when scrolled offscreen
+  // Smooth zero-lag playback: only play the active video when scrolled into view
   useEffect(() => {
-    const v = videoRef.current;
-    if (!v) return;
+    const syncPlayback = () => {
+      const liveV = liveVideoRef.current;
+      const savedV = savedVideoRef.current;
+      if (!isVisibleRef.current) {
+        liveV?.pause();
+        savedV?.pause();
+        return;
+      }
+      if (source === "4K") {
+        savedV?.pause();
+        void liveV?.play().catch(() => {});
+      } else {
+        liveV?.pause();
+        void savedV?.play().catch(() => {});
+      }
+    };
+
+    const el = containerRef.current;
+    if (!el) return;
 
     const obs = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting) {
-          void v.play().catch(() => {});
-        } else {
-          v.pause();
-        }
+        isVisibleRef.current = entry.isIntersecting;
+        syncPlayback();
       },
       { threshold: 0.15 }
     );
 
-    obs.observe(v);
+    obs.observe(el);
+    syncPlayback();
     return () => obs.disconnect();
-  }, []);
+  }, [source]);
 
   return (
     <div className="swiss-box-inner flex h-full flex-col justify-between p-6 sm:p-8 lg:p-10">
@@ -56,7 +74,7 @@ function WallpapersBox() {
             key={s}
             type="button"
             onClick={() => setSource(s)}
-            className={`micro-label swiss-border cursor-pointer border px-3 py-1.5 ${
+            className={`micro-label swiss-border cursor-pointer border px-3 py-1.5 transition-colors ${
               source === s
                 ? "bg-[#111111] text-[#D4FF3E]"
                 : "bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-raised)]"
@@ -68,11 +86,14 @@ function WallpapersBox() {
       </div>
 
       <div
-        className="swiss-border relative aspect-[1280/678] w-full max-w-5xl overflow-hidden border bg-[#111111]"
+        ref={containerRef}
+        className={`swiss-border relative w-full max-w-5xl overflow-hidden border bg-[#111111] ${
+          source === "4K" ? "aspect-[1280/678]" : "aspect-[1644/642]"
+        }`}
         style={{ contain: "layout paint" }}
       >
         <video
-          ref={videoRef}
+          ref={liveVideoRef}
           src="/videos/wallpapers/live.mp4"
           autoPlay
           muted
@@ -80,7 +101,22 @@ function WallpapersBox() {
           playsInline
           preload="auto"
           disablePictureInPicture
-          className="pointer-events-none absolute inset-0 h-full w-full object-cover will-change-transform"
+          className={`pointer-events-none absolute inset-0 h-full w-full object-cover transition-opacity duration-300 will-change-[transform,opacity] ${
+            source === "4K" ? "opacity-100" : "opacity-0"
+          }`}
+          style={{ transform: "translateZ(0)" }}
+        />
+        <video
+          ref={savedVideoRef}
+          src="/videos/wallpapers/saved.mp4"
+          muted
+          loop
+          playsInline
+          preload="metadata"
+          disablePictureInPicture
+          className={`pointer-events-none absolute inset-0 h-full w-full object-cover transition-opacity duration-300 will-change-[transform,opacity] ${
+            source === "SAVED ON PC" ? "opacity-100" : "opacity-0"
+          }`}
           style={{ transform: "translateZ(0)" }}
         />
         <div className="relative z-10 flex h-full items-end justify-between p-4">
@@ -88,7 +124,7 @@ function WallpapersBox() {
             {source === "4K" ? "3840×2160" : "LOCAL CACHE"}
           </span>
           <span className="border border-[#111111] bg-[#D4FF3E] px-2 py-0.5 font-mono-num text-[10px] font-bold text-[#111111]">
-            LIVE STREAM
+            {source === "4K" ? "LIVE STREAM" : "SAVED LIBRARY"}
           </span>
         </div>
       </div>
