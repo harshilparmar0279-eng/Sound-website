@@ -119,17 +119,17 @@ export function SwissHero() {
           if (modeBtns.length > 0) {
             gsap.fromTo(
               modeBtns,
-              { opacity: 0, y: 20, scale: 0.92 },
+              { opacity: 0, y: 32, scale: 0.88 },
               {
                 opacity: 1,
                 y: 0,
                 scale: 1,
-                stagger: 0.05,
+                stagger: 0.06,
                 ease: "none",
                 scrollTrigger: {
                   trigger: stageSectionRef.current,
-                  start: "top 94%",
-                  end: "top 68%",
+                  start: "top 95%",
+                  end: "top 60%",
                   scrub: 0.8,
                   fastScrollEnd: false,
                 },
@@ -144,17 +144,45 @@ export function SwissHero() {
           if (detailRows.length > 0) {
             gsap.fromTo(
               detailRows,
-              { opacity: 0, y: 18, scale: 0.96 },
+              {
+                opacity: 0,
+                y: 36,
+                scale: 0.94,
+                clipPath: "inset(14% 0% 0% 0%)",
+              },
               {
                 opacity: 1,
                 y: 0,
                 scale: 1,
-                stagger: 0.06,
+                clipPath: "inset(0% 0% 0% 0%)",
+                stagger: 0.08,
                 ease: "none",
                 scrollTrigger: {
                   trigger: stageSectionRef.current,
-                  start: "top 90%",
-                  end: "top 62%",
+                  start: "top 92%",
+                  end: "top 55%",
+                  scrub: 0.85,
+                  fastScrollEnd: false,
+                },
+              }
+            );
+          }
+
+          const dividerStrip =
+            stageSectionRef.current.querySelector<HTMLElement>(
+              ".hero-divider-strip"
+            );
+          if (dividerStrip) {
+            gsap.fromTo(
+              dividerStrip,
+              { scaleX: 0 },
+              {
+                scaleX: 1,
+                ease: "none",
+                scrollTrigger: {
+                  trigger: dividerStrip,
+                  start: "top 95%",
+                  end: "top 70%",
                   scrub: 0.8,
                   fastScrollEnd: false,
                 },
@@ -167,16 +195,22 @@ export function SwissHero() {
         if (frameRef.current) {
           gsap.fromTo(
             frameRef.current,
-            { opacity: 0, scale: 0.94, clipPath: "inset(8% 0% 8% 0%)" },
+            {
+              opacity: 0,
+              y: 40,
+              scale: 0.9,
+              clipPath: "inset(12% 0% 12% 0%)",
+            },
             {
               opacity: 1,
+              y: 0,
               scale: 1,
               clipPath: "inset(0% 0% 0% 0%)",
               ease: "none",
               scrollTrigger: {
                 trigger: stageSectionRef.current,
-                start: "top 92%",
-                end: "top 62%",
+                start: "top 94%",
+                end: "top 58%",
                 scrub: 0.85,
                 fastScrollEnd: false,
               },
@@ -335,7 +369,7 @@ export function SwissHero() {
               </div>
             </div>
 
-            <div className="swiss-border flex items-center justify-between border-t pt-4">
+            <div className="lyric-detail-row swiss-border flex items-center justify-between border-t pt-4 will-change-transform">
               <span className="font-mono-num text-[11px] font-bold tracking-[0.08em] text-[var(--text-secondary)] uppercase">
                 ACTIVE STYLE
               </span>
@@ -404,7 +438,7 @@ export function SwissHero() {
       </div>
 
       {/* Thin Acid-Lime Divider Strip */}
-      <div className="swiss-border flex items-center justify-between border-b bg-[#D4FF3E] px-6 py-2.5 text-[#111111] sm:px-8 lg:px-10">
+      <div className="hero-divider-strip swiss-border flex origin-left items-center justify-between border-b bg-[#D4FF3E] px-6 py-2.5 text-[#111111] will-change-transform sm:px-8 lg:px-10">
         <span className="micro-label">SCROLL DOWN</span>
         <span className="font-mono-num text-sm font-bold">↓</span>
       </div>
