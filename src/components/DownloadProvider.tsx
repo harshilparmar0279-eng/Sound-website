@@ -4,64 +4,26 @@ import React, {
   createContext,
   useCallback,
   useContext,
-  useEffect,
   useRef,
   useState,
 } from "react";
 import { Check, ExternalLink, X } from "lucide-react";
 import { appConfig, isPlaceholderDownloadUrl } from "@/config/app";
-
-type CounterSource = "upstash" | "github" | "local";
+import { DownloadSource, trackDownload } from "@/lib/analytics";
 
 interface DownloadContextValue {
-  count: number;
-  source: CounterSource;
-  isLoaded: boolean;
-  isDownloading: boolean;
-  justIncremented: boolean;
   hasDownloaded: boolean;
   toastOpen: boolean;
   closeToast: () => void;
-  triggerDownload: () => void;
+  triggerDownload: (source?: DownloadSource) => void;
 }
 
 const DownloadContext = createContext<DownloadContextValue | null>(null);
 
-const THROTTLE_STORAGE_KEY = "mc_dl_last_at";
-const THROTTLE_MS = 5000;
-
 export function DownloadProvider({ children }: { children: React.ReactNode }) {
-  const [count, setCount] = useState<number>(1420);
-  const [source, setSource] = useState<CounterSource>("local");
-  const [isLoaded, setIsLoaded] = useState<boolean>(false);
-  const [isDownloading, setIsDownloading] = useState<boolean>(false);
-  const [justIncremented, setJustIncremented] = useState<boolean>(false);
   const [hasDownloaded, setHasDownloaded] = useState<boolean>(false);
   const [toastOpen, setToastOpen] = useState<boolean>(false);
   const toastTimerRef = useRef<number | null>(null);
-
-  useEffect(() => {
-    let active = true;
-    fetch("/api/downloads", { cache: "no-store" })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data: { count?: number; source?: CounterSource } | null) => {
-        if (!active || !data) return;
-        if (typeof data.count === "number") {
-          setCount(data.count);
-        }
-        if (data.source) {
-          setSource(data.source);
-        }
-        setIsLoaded(true);
-      })
-      .catch(() => {
-        if (active) setIsLoaded(true);
-      });
-
-    return () => {
-      active = false;
-    };
-  }, []);
 
   const closeToast = useCallback(() => {
     setToastOpen(false);
@@ -85,71 +47,30 @@ export function DownloadProvider({ children }: { children: React.ReactNode }) {
     anchor.remove();
   }, []);
 
-  const triggerDownload = useCallback(() => {
-    const now = Date.now();
-    let throttled = false;
-    try {
-      const lastStr = window.localStorage.getItem(THROTTLE_STORAGE_KEY);
-      if (lastStr && now - Number(lastStr) < THROTTLE_MS) {
-        throttled = true;
-      } else {
-        window.localStorage.setItem(THROTTLE_STORAGE_KEY, String(now));
+  const triggerDownload = useCallback(
+    (source: DownloadSource = "hero") => {
+      trackDownload(source);
+
+      setHasDownloaded(true);
+      setToastOpen(true);
+
+      if (toastTimerRef.current) {
+        window.clearTimeout(toastTimerRef.current);
       }
-    } catch {
-      // Ignore storage errors
-    }
+      toastTimerRef.current = window.setTimeout(() => {
+        setToastOpen(false);
+      }, 12000);
 
-    setIsDownloading(true);
-    setHasDownloaded(true);
-    setToastOpen(true);
-
-    if (toastTimerRef.current) {
-      window.clearTimeout(toastTimerRef.current);
-    }
-    toastTimerRef.current = window.setTimeout(() => {
-      setToastOpen(false);
-    }, 12000);
-
-    if (!throttled) {
-      setCount((prev) => prev + 1);
-      setJustIncremented(true);
-      window.setTimeout(() => setJustIncremented(false), 1800);
-
-      fetch("/api/downloads", {
-        method: "POST",
-        keepalive: true,
-        headers: { "Content-Type": "application/json" },
-      })
-        .then((res) => (res.ok ? res.json() : null))
-        .then((data: { count?: number; source?: CounterSource } | null) => {
-          if (data && typeof data.count === "number") {
-            setCount(data.count);
-          }
-          if (data?.source) {
-            setSource(data.source);
-          }
-        })
-        .catch(() => {})
-        .finally(() => {
-          window.setTimeout(() => setIsDownloading(false), 500);
-        });
-    } else {
-      window.setTimeout(() => setIsDownloading(false), 400);
-    }
-
-    startInstallerDownload();
-  }, [startInstallerDownload]);
+      startInstallerDownload();
+    },
+    [startInstallerDownload]
+  );
 
   const isPlaceholder = isPlaceholderDownloadUrl(appConfig.downloadUrl);
 
   return (
     <DownloadContext.Provider
       value={{
-        count,
-        source,
-        isLoaded,
-        isDownloading,
-        justIncremented,
         hasDownloaded,
         toastOpen,
         closeToast,

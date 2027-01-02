@@ -2,8 +2,6 @@
 
 import React, { useEffect, useState } from "react";
 import { Menu, Moon, Sun, X } from "lucide-react";
-import { useDownloads } from "./DownloadProvider";
-import { OdometerCount } from "./OdometerCount";
 import { DownloadButton } from "./DownloadButton";
 import { useSiteTheme } from "./ThemeProvider";
 
@@ -14,7 +12,6 @@ const NAV_LINKS = [
 ];
 
 export function Navbar() {
-  const { count, justIncremented } = useDownloads();
   const { theme, toggleTheme } = useSiteTheme();
   const isLight = theme === "light";
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -103,27 +100,10 @@ export function Navbar() {
             )}
           </button>
 
-          <div
-            title="Live Total Windows Downloads"
-            className={`glass-panel hidden items-center gap-2 rounded-full px-3 py-1.5 text-xs transition-colors duration-300 sm:inline-flex ${
-              justIncremented ? "border-[#22c55e]/50 bg-[#22c55e]/10" : ""
-            }`}
-          >
-            <span className="relative flex h-2 w-2">
-              <span className="emerald-pulse-ring absolute inset-0 rounded-full bg-[#22c55e]" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-[#22c55e]" />
-            </span>
-            <OdometerCount value={count} className="font-semibold" />
-            {justIncremented && (
-              <span className="font-mono-num text-[11px] font-bold text-[#22c55e]">
-                +1
-              </span>
-            )}
-          </div>
-
           <DownloadButton
             variant="compact"
             label="Download"
+            source="navbar"
             className="hidden sm:inline-flex"
           />
 
@@ -166,13 +146,8 @@ export function Navbar() {
                 {item.label}
               </a>
             ))}
-            <div className="mt-2 flex items-center justify-between border-t border-current/10 pt-3">
-              <div className="inline-flex items-center gap-2 text-xs">
-                <span className="h-2 w-2 rounded-full bg-[#22c55e]" />
-                <OdometerCount value={count} className="font-semibold" />
-                <span>downloads</span>
-              </div>
-              <DownloadButton variant="compact" label="Download" />
+            <div className="mt-2 flex items-center justify-end border-t border-current/10 pt-3">
+              <DownloadButton variant="compact" label="Download" source="navbar" />
             </div>
           </div>
         </div>

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Script from "next/script";
 import { Inter, JetBrains_Mono, Oswald } from "next/font/google";
 import "./globals.css";
 
@@ -29,6 +30,8 @@ export const metadata: Metadata = {
     "22 synced lyric styles, 4K live wallpapers, desktop weather effects & Pro Studio EQ. ~8 MB native Rust for Windows 10/11. 100% free.",
 };
 
+const gaId = process.env.NEXT_PUBLIC_GA_ID?.trim();
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -41,6 +44,23 @@ export default function RootLayout({
     >
       <body className="min-h-screen bg-[#FFFFFF] text-[#111111] antialiased selection:bg-[#D4FF3E] selection:text-[#111111]">
         {children}
+
+        {gaId && (
+          <>
+            <Script
+              src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}
+              strategy="afterInteractive"
+            />
+            <Script id="ga4-init" strategy="afterInteractive">
+              {`
+                window.dataLayer = window.dataLayer || [];
+                function gtag(){dataLayer.push(arguments);}
+                gtag('js', new Date());
+                gtag('config', '${gaId}');
+              `}
+            </Script>
+          </>
+        )}
       </body>
     </html>
   );

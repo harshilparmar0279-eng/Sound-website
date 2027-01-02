@@ -6,7 +6,6 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Disc3, Download } from "lucide-react";
 import { useDownloads } from "./DownloadProvider";
 import { DownloadButton } from "./DownloadButton";
-import { OdometerCount } from "./OdometerCount";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -19,7 +18,7 @@ const STAGE_LYRICS = [
 ];
 
 export function MinimalHero() {
-  const { count, justIncremented, triggerDownload } = useDownloads();
+  const { triggerDownload } = useDownloads();
   const sectionRef = useRef<HTMLElement>(null);
   const desktopStageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -157,7 +156,7 @@ export function MinimalHero() {
 
         <button
           type="button"
-          onClick={triggerDownload}
+          onClick={() => triggerDownload("navbar")}
           className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-white/10 bg-white/[0.06] px-4 py-2 text-xs font-semibold text-[#f8fafc] transition-colors hover:border-[#f43f5e]/50 hover:bg-[#f43f5e]"
         >
           <Download className="h-3.5 w-3.5" />
@@ -189,18 +188,9 @@ export function MinimalHero() {
           Synced 3D lyrics, live wallpapers, and studio audio—right on Windows.
         </p>
 
-        {/* Primary CTA Row + Live Download Counter */}
+        {/* Primary CTA Row */}
         <div className="mt-8 flex flex-col items-center gap-3.5 sm:flex-row sm:gap-5">
-          <DownloadButton variant="primary" />
-
-          <div className="flex items-center gap-2 text-xs text-[#8b8f99] sm:text-sm">
-            <span className="h-2 w-2 rounded-full bg-[#22c55e]" />
-            <OdometerCount value={count} className="font-medium text-[#f8fafc]" />
-            <span>+ downloads</span>
-            {justIncremented && (
-              <span className="font-mono-num font-bold text-[#22c55e]">+1</span>
-            )}
-          </div>
+          <DownloadButton variant="primary" source="hero" />
         </div>
 
         {/* Living Windows Desktop Stage (16:9, max-w-920px) */}

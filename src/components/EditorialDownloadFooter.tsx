@@ -7,13 +7,12 @@ import { Check, Copy, Monitor, ShieldAlert } from "lucide-react";
 import { appConfig } from "@/config/app";
 import { useDownloads } from "./DownloadProvider";
 import { DownloadButton } from "./DownloadButton";
-import { OdometerCount } from "./OdometerCount";
 import { useSiteTheme } from "./ThemeProvider";
 
 gsap.registerPlugin(ScrollTrigger);
 
 export function EditorialDownloadFooter() {
-  const { count, hasDownloaded } = useDownloads();
+  const { hasDownloaded } = useDownloads();
   const { theme } = useSiteTheme();
   const isLight = theme === "light";
 
@@ -79,18 +78,12 @@ export function EditorialDownloadFooter() {
           />
 
           <div className="relative">
-            <span className="font-mono-num inline-flex items-center gap-2 rounded-full border border-[#22c55e]/35 bg-[#22c55e]/10 px-3.5 py-1 text-xs font-semibold text-[#22c55e]">
-              <span className="h-2 w-2 rounded-full bg-[#22c55e]" />
-              <OdometerCount value={count} />
-              <span>+ Downloads</span>
-            </span>
-
-            <h2 className="font-editorial mt-6 text-4xl font-medium tracking-tight sm:text-6xl">
+            <h2 className="font-editorial text-4xl font-medium tracking-tight sm:text-6xl">
               Every song, alive on your desktop.
             </h2>
 
             <div className="mt-8 flex flex-col items-center justify-center gap-4">
-              <DownloadButton variant="primary" />
+              <DownloadButton variant="primary" source="footer" />
             </div>
 
             {hasDownloaded && (

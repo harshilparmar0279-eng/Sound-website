@@ -90,7 +90,7 @@ export function SwissHero() {
           <div className="flex flex-col items-start gap-3">
             <button
               type="button"
-              onClick={triggerDownload}
+              onClick={() => triggerDownload("hero")}
               className="w-full cursor-pointer border-2 border-[#111111] bg-[#D4FF3E] px-7 py-4 text-center text-xs font-bold tracking-[0.08em] text-[#111111] uppercase shadow-[4px_4px_0px_#111111] transition-[transform,background-color,color] duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-[#111111] hover:text-[#D4FF3E] sm:w-auto"
             >
               DOWNLOAD FOR WINDOWS

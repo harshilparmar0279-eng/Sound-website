@@ -5,9 +5,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ChevronDown, ShieldCheck, Laptop, CheckCircle2 } from "lucide-react";
 import { appConfig } from "@/config/app";
-import { useDownloads } from "./DownloadProvider";
 import { DownloadButton } from "./DownloadButton";
-import { OdometerCount } from "./OdometerCount";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -27,7 +25,6 @@ const FAQS = [
 ];
 
 export function FinalCtaFooter() {
-  const { count } = useDownloads();
   const sectionRef = useRef<HTMLElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
@@ -87,15 +84,9 @@ export function FinalCtaFooter() {
             </p>
 
             <div className="mt-8 flex flex-col items-center justify-center gap-4">
-              <DownloadButton variant="primary" />
+              <DownloadButton variant="primary" source="footer" />
 
               <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 text-xs text-zinc-400 sm:text-sm">
-                <span className="inline-flex items-center gap-1.5 font-medium text-white">
-                  <span className="h-2 w-2 rounded-full bg-[#22c55e]" />
-                  <OdometerCount value={count} className="font-bold" />
-                  <span>total downloads</span>
-                </span>
-                <span className="text-zinc-600">·</span>
                 <span className="inline-flex items-center gap-1.5">
                   <Laptop className="h-3.5 w-3.5 text-zinc-400" />
                   {appConfig.systemRequirements}

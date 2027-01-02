@@ -69,7 +69,7 @@ export function SwissNavbar() {
         {/* Far-Right CTA Cell */}
         <button
           type="button"
-          onClick={triggerDownload}
+          onClick={() => triggerDownload("navbar")}
           className="hidden cursor-pointer items-center justify-center bg-[var(--cta-bg)] px-6 py-4 text-[var(--cta-text)] transition-colors duration-150 hover:bg-[#D4FF3E] hover:text-[#111111] sm:col-span-4 sm:flex lg:col-span-2"
         >
           <span className="micro-label whitespace-nowrap">DOWNLOAD FREE</span>
@@ -106,7 +106,7 @@ export function SwissNavbar() {
           <div className="px-6 py-4">
             <button
               type="button"
-              onClick={triggerDownload}
+              onClick={() => triggerDownload("navbar")}
               className="micro-label w-full cursor-pointer bg-[var(--cta-bg)] px-4 py-3 text-[var(--cta-text)] hover:bg-[#D4FF3E] hover:text-[#111111]"
             >
               DOWNLOAD FREE
