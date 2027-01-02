@@ -132,11 +132,21 @@ const WEATHER_TYPES = [
 ] as const;
 type WeatherType = (typeof WEATHER_TYPES)[number];
 
+const WEATHER_VIDEO_MAP: Partial<Record<WeatherType, string>> = {
+  Snow: "/videos/weather/snow.mp4",
+  Rain: "/videos/weather/rain.mp4",
+  Leaves: "/videos/weather/leaves.mp4",
+  "Cherry Blossom": "/videos/weather/cherry-blossom.mp4",
+  Emojis: "/videos/weather/emoji.mp4",
+};
+
 function WeatherBox() {
   const [weather, setWeather] = useState<WeatherType>("Rain");
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const videoSrc = WEATHER_VIDEO_MAP[weather];
 
   useEffect(() => {
+    if (videoSrc) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
@@ -146,14 +156,13 @@ function WeatherBox() {
     let visible = true;
     const w = (canvas.width = 480);
     const h = (canvas.height = 160);
-    const pts = Array.from({ length: 28 }, (_, i) => ({
+    const pts = Array.from({ length: 24 }, (_, i) => ({
       x: (i * 43) % w,
       y: (i * 29) % h,
-      vy: 0.8 + (i % 4) * 0.45,
+      vy: 0.8 + (i % 4) * 0.4,
       vx: ((i % 3) - 1) * 0.35,
       rot: i * 0.4,
-      size: 3 + (i % 3) * 1.6,
-      glyph: ["🎵", "✨", "🎧", "🔥"][i % 4],
+      size: 3 + (i % 3) * 1.5,
       flower: ["✿", "❀", "❁"][i % 3],
     }));
 
@@ -173,9 +182,9 @@ function WeatherBox() {
       ctx.fillRect(0, 0, w, h);
 
       for (const p of pts) {
-        p.y += weather === "Rain" ? p.vy * 3.2 : p.vy;
-        p.x += weather === "Rain" ? -1.1 : p.vx;
-        p.rot += 0.025;
+        p.y += p.vy;
+        p.x += p.vx;
+        p.rot += 0.02;
 
         if (p.y > h + 12) {
           p.y = -8;
@@ -186,41 +195,10 @@ function WeatherBox() {
 
         ctx.save();
         ctx.translate(p.x, p.y);
-
-        if (weather === "Rain") {
-          ctx.strokeStyle = "#BEE3FF";
-          ctx.lineWidth = 1.5;
-          ctx.beginPath();
-          ctx.moveTo(0, 0);
-          ctx.lineTo(-4, 12);
-          ctx.stroke();
-        } else if (weather === "Leaves") {
-          ctx.rotate(p.rot);
-          ctx.fillStyle = p.size > 4 ? "#D4FF3E" : "#f59e0b";
-          ctx.beginPath();
-          ctx.ellipse(0, 0, p.size * 1.2, p.size * 0.65, 0, 0, Math.PI * 2);
-          ctx.fill();
-        } else if (weather === "Cherry Blossom") {
-          ctx.rotate(p.rot);
-          ctx.fillStyle = p.size > 4 ? "#FFB4C2" : "#FECDD3";
-          ctx.beginPath();
-          ctx.ellipse(0, 0, p.size * 1.1, p.size * 0.6, 0, 0, Math.PI * 2);
-          ctx.fill();
-        } else if (weather === "Flowers") {
-          ctx.rotate(p.rot * 0.5);
-          ctx.fillStyle = "#FFB4C2";
-          ctx.font = `${Math.round(p.size * 2.5)}px sans-serif`;
-          ctx.fillText(p.flower, -5, 5);
-        } else if (weather === "Emojis") {
-          ctx.font = `${Math.round(p.size * 2.3)}px sans-serif`;
-          ctx.fillText(p.glyph, -6, 6);
-        } else {
-          ctx.fillStyle = "#FFFFFF";
-          ctx.beginPath();
-          ctx.arc(0, 0, p.size * 0.55, 0, Math.PI * 2);
-          ctx.fill();
-        }
-
+        ctx.rotate(p.rot * 0.5);
+        ctx.fillStyle = "#FFB4C2";
+        ctx.font = `${Math.round(p.size * 2.5)}px sans-serif`;
+        ctx.fillText(p.flower, -5, 5);
         ctx.restore();
       }
     };
@@ -230,7 +208,7 @@ function WeatherBox() {
       obs.disconnect();
       window.cancelAnimationFrame(rafId);
     };
-  }, [weather]);
+  }, [weather, videoSrc]);
 
   return (
     <div className="flex h-full flex-col justify-between">
@@ -240,7 +218,7 @@ function WeatherBox() {
             WEATHER EFFECTS
           </h3>
           <p className="mt-1.5 text-xs font-medium text-[var(--text-secondary)]">
-            Persistent canvas particles across all desktop backgrounds
+            Persistent effects across all desktop backgrounds
           </p>
         </div>
 
@@ -261,10 +239,22 @@ function WeatherBox() {
           ))}
         </div>
 
-        <canvas
-          ref={canvasRef}
-          className="swiss-border h-32 w-full border"
-        />
+        <div className="swiss-border relative h-40 w-full overflow-hidden border bg-[#111111]">
+          {videoSrc ? (
+            <video
+              key={videoSrc}
+              src={videoSrc}
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="metadata"
+              className="h-full w-full object-cover"
+            />
+          ) : (
+            <canvas ref={canvasRef} className="h-full w-full" />
+          )}
+        </div>
       </div>
 
       <div className="swiss-border border-t bg-[#D4FF3E] px-6 py-3 text-[#111111] sm:px-8 lg:px-10">
