@@ -4,15 +4,14 @@ import React, { useEffect, useState } from "react";
 import { useDownloads } from "./DownloadProvider";
 
 const LYRIC_MODES = [
-  "Pillar 3D",
   "Sketch",
-  "Globe",
   "Fly-Through",
-  "Terminal",
+  "Bloom",
+  "Big Words",
   "Stars",
+  "Code",
 ] as const;
 type LyricMode = (typeof LYRIC_MODES)[number];
-type LyricBg = "Black" | "White" | "Live";
 
 const HERO_LINES = [
   "FEEL THE RHYTHM NOW",
@@ -20,10 +19,11 @@ const HERO_LINES = [
   "HOLD THE MELODY",
 ];
 
+const BIG_WORDS = ["RHYTHM.", "STATIC.", "MELODY."];
+
 export function SwissHero() {
   const { triggerDownload } = useDownloads();
   const [mode, setMode] = useState<LyricMode>("Fly-Through");
-  const [bg, setBg] = useState<LyricBg>("Black");
   const [beat, setBeat] = useState(0);
 
   useEffect(() => {
@@ -34,13 +34,7 @@ export function SwissHero() {
   }, []);
 
   const line = HERO_LINES[beat];
-
-  const stageBg =
-    bg === "White"
-      ? "bg-[#FFFFFF] text-[#111111]"
-      : bg === "Live"
-      ? "bg-[#111111] text-[#D4FF3E]"
-      : "bg-[#111111] text-[#FFFFFF]";
+  const prevLine = HERO_LINES[(beat + HERO_LINES.length - 1) % HERO_LINES.length];
 
   return (
     <section
@@ -74,35 +68,16 @@ export function SwissHero() {
         </div>
       </div>
 
-      {/* Replaced Big Screen Section with Provided 22 Synced Lyric Styles Showcase */}
+      {/* 22 Synced Lyric Styles Showcase */}
       <div className="swiss-border border-b bg-[var(--bg-stage)] p-6 sm:p-8 lg:p-10">
         <div className="swiss-border mx-auto max-w-5xl border bg-[var(--bg-surface)] p-6 sm:p-8 lg:p-10">
-          <div className="flex flex-wrap items-start justify-between gap-4">
-            <div>
-              <h2 className="font-display text-3xl font-bold sm:text-4xl">
-                22 SYNCED LYRIC STYLES
-              </h2>
-              <p className="mt-1.5 text-xs font-medium text-[var(--text-secondary)] sm:text-sm">
-                Zero-drift SMTC sync with 3D shaders &amp; kinetic type
-              </p>
-            </div>
-
-            <div className="swiss-border flex border">
-              {(["Black", "White", "Live"] as LyricBg[]).map((t) => (
-                <button
-                  key={t}
-                  type="button"
-                  onClick={() => setBg(t)}
-                  className={`micro-label cursor-pointer px-3 py-1.5 transition-colors ${
-                    bg === t
-                      ? "bg-[#111111] text-[#D4FF3E]"
-                      : "bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-raised)]"
-                  }`}
-                >
-                  {t}
-                </button>
-              ))}
-            </div>
+          <div>
+            <h2 className="font-display text-3xl font-bold sm:text-4xl">
+              22 SYNCED LYRIC STYLES
+            </h2>
+            <p className="mt-1.5 text-xs font-medium text-[var(--text-secondary)] sm:text-sm">
+              Zero-drift SMTC sync with 3D shaders &amp; kinetic type
+            </p>
           </div>
 
           {/* 6 Mode Switcher Pills */}
@@ -124,25 +99,57 @@ export function SwissHero() {
           </div>
 
           {/* Live Lyric Display Stage */}
-          <div
-            className={`swiss-border flex h-44 items-center justify-center border p-6 text-center transition-colors sm:h-52 ${stageBg}`}
-          >
-            {mode === "Terminal" ? (
-              <span className="font-mono-num text-sm font-bold text-[#D4FF3E] sm:text-lg">
-                &gt; {line.toLowerCase()}_
-              </span>
-            ) : mode === "Sketch" ? (
-              <span className="font-display text-3xl font-bold italic sm:text-5xl">
+          <div className="swiss-border relative flex h-44 items-center justify-center overflow-hidden border bg-[#111111] p-6 text-center text-[#FFFFFF] sm:h-52">
+            {mode === "Sketch" && (
+              <span className="font-display text-3xl font-bold text-[#D4FF3E] italic sm:text-5xl">
                 {line}
               </span>
-            ) : mode === "Stars" ? (
-              <span className="font-display text-3xl font-bold tracking-wide sm:text-5xl">
+            )}
+
+            {mode === "Fly-Through" && (
+              <div className="flex flex-col items-center gap-2">
+                <span className="font-mono-num text-xs text-zinc-400">
+                  {prevLine}
+                </span>
+                <span className="font-display text-3xl font-bold text-[#FFFFFF] sm:text-5xl">
+                  {line}
+                </span>
+              </div>
+            )}
+
+            {mode === "Bloom" && (
+              <div className="relative flex items-center justify-center">
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute h-20 w-64 rounded-full bg-[#D4FF3E]/25 blur-2xl"
+                />
+                <span className="relative font-display text-3xl font-bold text-[#FFFFFF] drop-shadow-[0_0_18px_rgba(212,255,62,0.55)] sm:text-5xl">
+                  {line}
+                </span>
+              </div>
+            )}
+
+            {mode === "Big Words" && (
+              <span className="font-display text-5xl font-bold tracking-tight text-[#D4FF3E] sm:text-7xl">
+                {BIG_WORDS[beat]}
+              </span>
+            )}
+
+            {mode === "Stars" && (
+              <span className="font-display text-3xl font-bold tracking-wide text-[#FFFFFF] sm:text-5xl">
                 ★ {line} ★
               </span>
-            ) : (
-              <span className="font-display text-3xl font-bold sm:text-5xl">
-                {line}
-              </span>
+            )}
+
+            {mode === "Code" && (
+              <code className="font-mono-num text-sm font-bold sm:text-lg">
+                <span className="text-[#BEE3FF]">sing</span>
+                <span className="text-zinc-400">(</span>
+                <span className="text-[#D4FF3E]">
+                  &quot;{line.toLowerCase()}&quot;
+                </span>
+                <span className="text-zinc-400">);</span>
+              </code>
             )}
           </div>
         </div>
