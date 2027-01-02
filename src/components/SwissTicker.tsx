@@ -3,8 +3,7 @@
 import React, { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-
-gsap.registerPlugin(ScrollTrigger);
+import { useSmoothScroll } from "./SmoothScrollProvider";
 
 const TICKER_TEXT =
   "KINETICS • 22 SYNCED LYRIC STYLES • 4K LIVE WALLPAPERS • 100% FREE WINDOWS APP • ~8 MB NATIVE RUST • ZERO ADS • ";
@@ -15,26 +14,40 @@ export function SwissTicker({
   position?: "top" | "bottom";
 }) {
   const trackRef = useRef<HTMLDivElement>(null);
+  const { getVelocity } = useSmoothScroll();
 
   useEffect(() => {
-    const ctx = gsap.context(() => {
-      const quickSkew = gsap.quickTo(trackRef.current, "skewX", {
-        duration: 0.25,
-        ease: "power2.out",
-      });
+    gsap.registerPlugin(ScrollTrigger);
+    const track = trackRef.current;
+    if (!track) return;
 
-      ScrollTrigger.create({
-        start: 0,
-        end: "max",
-        onUpdate: (self) => {
-          const vel = gsap.utils.clamp(-8, 8, self.getVelocity() / 280);
-          quickSkew(-vel);
-        },
-      });
+    const mm = gsap.matchMedia();
+
+    mm.add("(prefers-reduced-motion: no-preference)", () => {
+      // Base horizontal marquee offset driven by GSAP ticker + Lenis scroll velocity
+      let xPercent = 0;
+      const baseSpeed = 0.035; // gentle leftward drift
+
+      const onTick = () => {
+        const vel = getVelocity();
+        // Scrolling down (vel > 0) speeds up leftward; scrolling up (vel < 0) reverses direction
+        const velocityBoost = gsap.utils.clamp(-0.35, 0.35, vel * 0.012);
+        xPercent -= baseSpeed + velocityBoost;
+
+        if (xPercent <= -50) xPercent += 50;
+        if (xPercent > 0) xPercent -= 50;
+
+        gsap.set(track, { xPercent });
+      };
+
+      gsap.ticker.add(onTick);
+      return () => {
+        gsap.ticker.remove(onTick);
+      };
     });
 
-    return () => ctx.revert();
-  }, []);
+    return () => mm.revert();
+  }, [getVelocity]);
 
   return (
     <div
@@ -44,7 +57,7 @@ export function SwissTicker({
     >
       <div
         ref={trackRef}
-        className="swiss-marquee-track py-2 font-mono-num text-[11px] font-bold tracking-[0.08em] uppercase will-change-transform"
+        className="flex w-max py-2 font-mono-num text-[11px] font-bold tracking-[0.08em] uppercase will-change-transform"
       >
         <span className="whitespace-nowrap pr-2">
           {TICKER_TEXT}

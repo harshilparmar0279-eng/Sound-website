@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { useSmoothScroll } from "./SmoothScrollProvider";
 
 const LYRIC_LINES = [
   "FEEL THE RHYTHM",
@@ -9,6 +10,7 @@ const LYRIC_LINES = [
 ];
 
 export function Preloader() {
+  const { markPreloaderDone } = useSmoothScroll();
   const [progress, setProgress] = useState(0);
   const [exiting, setExiting] = useState(false);
   const [mounted, setMounted] = useState(true);
@@ -23,7 +25,10 @@ export function Preloader() {
 
     if (prefersReduced) {
       setProgress(100);
-      const t1 = window.setTimeout(() => setExiting(true), 80);
+      const t1 = window.setTimeout(() => {
+        setExiting(true);
+        markPreloaderDone();
+      }, 80);
       const t2 = window.setTimeout(() => {
         document.body.style.overflow = prevOverflow;
         setMounted(false);
@@ -50,8 +55,9 @@ export function Preloader() {
       } else {
         window.setTimeout(() => {
           setExiting(true);
+          document.body.style.overflow = prevOverflow;
+          markPreloaderDone();
           window.setTimeout(() => {
-            document.body.style.overflow = prevOverflow;
             setMounted(false);
           }, 520);
         }, 160);
@@ -63,7 +69,7 @@ export function Preloader() {
       window.cancelAnimationFrame(rafId);
       document.body.style.overflow = prevOverflow;
     };
-  }, []);
+  }, [markPreloaderDone]);
 
   if (!mounted) return null;
 

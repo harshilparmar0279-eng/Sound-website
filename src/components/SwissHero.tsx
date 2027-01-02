@@ -1,7 +1,11 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useDownloads } from "./DownloadProvider";
+import { ScrollSplitText } from "./ScrollSplitText";
+import { useSmoothScroll } from "./SmoothScrollProvider";
 
 const LYRIC_MODES = [
   "Sketch",
@@ -32,9 +36,19 @@ const BIG_WORDS = ["RHYTHM.", "STATIC.", "MELODY."];
 
 export function SwissHero() {
   const { triggerDownload } = useDownloads();
-  const [mode, setMode] = useState<LyricMode>("Fly-Through");
+  const { scrollTo } = useSmoothScroll();
+  const [mode, setMode] = useState<LyricMode>("Sketch");
   const [beat, setBeat] = useState(0);
+
+  const heroSubRef = useRef<HTMLDivElement>(null);
+  const topSplitRef = useRef<HTMLDivElement>(null);
+  const stageSectionRef = useRef<HTMLDivElement>(null);
+  const lyricSubRef = useRef<HTMLDivElement>(null);
+  const frameRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const desktopPinTriggerRef = useRef<ScrollTrigger | null>(null);
+  const chapterProgressRef = useRef(0);
+  const isDesktopPinnedRef = useRef(false);
 
   const videoSrc = LYRIC_VIDEO_MAP[mode];
 
@@ -45,10 +59,135 @@ export function SwissHero() {
     return () => window.clearInterval(id);
   }, []);
 
-  // Keep video playback GPU-smooth and paused when scrolled offscreen
+  // Bidirectional Hero parallax + Desktop pinned scroll-synchronized Lyric Video Stage
+  useEffect(() => {
+    gsap.registerPlugin(ScrollTrigger);
+    const mm = gsap.matchMedia();
+
+    mm.add(
+      {
+        desktop: "(min-width: 1024px) and (prefers-reduced-motion: no-preference)",
+        mobile: "(max-width: 1023px) and (prefers-reduced-motion: no-preference)",
+        reduced: "(prefers-reduced-motion: reduce)",
+      },
+      (context) => {
+        const { desktop, mobile, reduced } = context.conditions as {
+          desktop: boolean;
+          mobile: boolean;
+          reduced: boolean;
+        };
+
+        if (reduced) {
+          isDesktopPinnedRef.current = false;
+          if (frameRef.current) {
+            gsap.set(frameRef.current, {
+              scale: 1,
+              clipPath: "inset(0% 0% 0% 0%)",
+            });
+          }
+          return;
+        }
+
+        // Subtle Hero top-row parallax glide on scroll down (reverses on scroll up)
+        if (topSplitRef.current) {
+          gsap.fromTo(
+            topSplitRef.current,
+            { scale: 1, y: 0 },
+            {
+              scale: 0.96,
+              y: -18,
+              ease: "none",
+              scrollTrigger: {
+                trigger: topSplitRef.current,
+                start: "top top",
+                end: "bottom top",
+                scrub: 1,
+              },
+            }
+          );
+        }
+
+        // Bidirectional video unmask & scale on enter
+        if (frameRef.current) {
+          gsap.fromTo(
+            frameRef.current,
+            { scale: 0.88, clipPath: "inset(10% 6% 10% 6%)" },
+            {
+              scale: 1,
+              clipPath: "inset(0% 0% 0% 0%)",
+              ease: "none",
+              scrollTrigger: {
+                trigger: stageSectionRef.current,
+                start: "top 90%",
+                end: "top 35%",
+                scrub: 1,
+              },
+            }
+          );
+        }
+
+        if (desktop && stageSectionRef.current) {
+          isDesktopPinnedRef.current = true;
+          const st = ScrollTrigger.create({
+            trigger: stageSectionRef.current,
+            start: "top 8%",
+            end: "+=1200",
+            pin: true,
+            scrub: 1,
+            onUpdate: (self) => {
+              const p = self.progress;
+              const total = LYRIC_MODES.length;
+              const scaled = Math.min(total - 0.0001, Math.max(0, p * total));
+              const idx = Math.floor(scaled);
+              chapterProgressRef.current = scaled - idx;
+              const targetMode = LYRIC_MODES[idx];
+              setMode((prev) => (prev === targetMode ? prev : targetMode));
+            },
+          });
+          desktopPinTriggerRef.current = st;
+
+          // Damped rAF lerp loop for stutter-free video.currentTime scrubbing on desktop
+          let rafId = 0;
+          const syncVideoFrame = () => {
+            const v = videoRef.current;
+            if (
+              v &&
+              isDesktopPinnedRef.current &&
+              v.readyState >= 2 &&
+              Number.isFinite(v.duration) &&
+              v.duration > 0
+            ) {
+              if (!v.paused) v.pause();
+              const targetTime = chapterProgressRef.current * v.duration;
+              const diff = targetTime - v.currentTime;
+              if (Math.abs(diff) > 0.025) {
+                v.currentTime += diff * 0.22;
+              }
+            }
+            rafId = window.requestAnimationFrame(syncVideoFrame);
+          };
+          rafId = window.requestAnimationFrame(syncVideoFrame);
+
+          return () => {
+            isDesktopPinnedRef.current = false;
+            desktopPinTriggerRef.current = null;
+            window.cancelAnimationFrame(rafId);
+          };
+        }
+
+        if (mobile) {
+          isDesktopPinnedRef.current = false;
+        }
+      }
+    );
+
+    return () => mm.revert();
+  }, []);
+
+  // Mobile / reduced-motion autoplay-in-view (onEnter play, onLeave pause)
   useEffect(() => {
     const v = videoRef.current;
-    if (!v || !videoSrc) return;
+    if (!v || !videoSrc || isDesktopPinnedRef.current) return;
 
     const obs = new IntersectionObserver(
       ([entry]) => {
@@ -65,6 +204,17 @@ export function SwissHero() {
     return () => obs.disconnect();
   }, [videoSrc]);
 
+  const handleSelectMode = (selected: LyricMode, idx: number) => {
+    const st = desktopPinTriggerRef.current;
+    if (st && isDesktopPinnedRef.current) {
+      const targetScroll =
+        st.start + ((idx + 0.15) / LYRIC_MODES.length) * (st.end - st.start);
+      scrollTo(targetScroll);
+    } else {
+      setMode(selected);
+    }
+  };
+
   const line = HERO_LINES[beat];
 
   return (
@@ -73,16 +223,24 @@ export function SwissHero() {
       className="w-full bg-[var(--bg-page)] text-[var(--text-primary)]"
     >
       {/* Top 7fr / 5fr Split Hero Row */}
-      <div className="swiss-border grid grid-cols-1 border-b lg:grid-cols-12">
+      <div
+        ref={topSplitRef}
+        className="swiss-border grid grid-cols-1 border-b will-change-transform lg:grid-cols-12"
+      >
         <div className="swiss-border border-b p-6 sm:p-8 lg:col-span-7 lg:border-r lg:border-b-0 lg:p-10">
-          <h1 className="font-display text-5xl font-bold sm:text-7xl lg:text-[5.5rem]">
-            FEEL EVERY LYRIC
-            <br />
-            LIVE ON DESKTOP
-          </h1>
+          <ScrollSplitText
+            as="h1"
+            mode="hero"
+            lines={["FEEL EVERY LYRIC", "LIVE ON DESKTOP"]}
+            subRef={heroSubRef}
+            className="font-display text-5xl font-bold sm:text-7xl lg:text-[5.5rem]"
+          />
         </div>
 
-        <div className="flex flex-col justify-between gap-6 bg-[var(--bg-surface)] p-6 sm:p-8 lg:col-span-5 lg:p-10">
+        <div
+          ref={heroSubRef}
+          className="flex flex-col justify-between gap-6 bg-[var(--bg-surface)] p-6 sm:p-8 lg:col-span-5 lg:p-10"
+        >
           <p className="max-w-lg text-sm font-medium leading-relaxed text-[var(--text-secondary)] sm:text-base">
             22 synced lyric styles and 4K live wallpapers for Windows 10 and 11
           </p>
@@ -100,37 +258,50 @@ export function SwissHero() {
       </div>
 
       {/* 22 Synced Lyric Styles Showcase */}
-      <div className="swiss-border border-b bg-[var(--bg-stage)] p-6 sm:p-8 lg:p-10">
+      <div
+        id="videos"
+        ref={stageSectionRef}
+        className="swiss-border border-b bg-[var(--bg-stage)] p-6 sm:p-8 lg:p-10"
+      >
         <div className="swiss-border mx-auto max-w-5xl border bg-[var(--bg-surface)] p-6 sm:p-8 lg:p-10">
           <div>
-            <h2 className="font-display text-3xl font-bold sm:text-4xl">
-              22 SYNCED LYRIC STYLES
-            </h2>
-            <p className="mt-1.5 text-xs font-medium text-[var(--text-secondary)] sm:text-sm">
-              Zero-drift SMTC sync with 3D shaders &amp; kinetic type
-            </p>
-          </div>
+            <ScrollSplitText
+              as="h2"
+              mode="scroll"
+              lines={["22 SYNCED LYRIC STYLES"]}
+              subRef={lyricSubRef}
+              className="font-display text-3xl font-bold sm:text-4xl"
+            />
+            <div ref={lyricSubRef}>
+              <p className="mt-1.5 text-xs font-medium text-[var(--text-secondary)] sm:text-sm">
+                Zero-drift SMTC sync with 3D shaders &amp; kinetic type
+              </p>
 
-          {/* 6 Mode Switcher Pills */}
-          <div className="my-5 flex flex-wrap gap-2">
-            {LYRIC_MODES.map((m) => (
-              <button
-                key={m}
-                type="button"
-                onClick={() => setMode(m)}
-                className={`micro-label swiss-border cursor-pointer border px-3 py-1.5 transition-colors ${
-                  mode === m
-                    ? "bg-[#D4FF3E] text-[#111111]"
-                    : "bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-raised)]"
-                }`}
-              >
-                {m}
-              </button>
-            ))}
+              {/* 6 Mode Switcher Pills */}
+              <div className="my-5 flex flex-wrap gap-2">
+                {LYRIC_MODES.map((m, idx) => (
+                  <button
+                    key={m}
+                    type="button"
+                    onClick={() => handleSelectMode(m, idx)}
+                    className={`micro-label swiss-border cursor-pointer border px-3 py-1.5 transition-colors ${
+                      mode === m
+                        ? "bg-[#D4FF3E] text-[#111111]"
+                        : "bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-raised)]"
+                    }`}
+                  >
+                    {m}
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
 
           {/* Live Lyric Display Stage */}
-          <div className="swiss-border relative flex aspect-video max-h-[420px] w-full items-center justify-center overflow-hidden border bg-[#111111] text-center text-[#FFFFFF]">
+          <div
+            ref={frameRef}
+            className="swiss-border relative flex aspect-video max-h-[420px] w-full items-center justify-center overflow-hidden border bg-[#111111] text-center text-[#FFFFFF] will-change-transform"
+          >
             {videoSrc ? (
               <video
                 ref={videoRef}

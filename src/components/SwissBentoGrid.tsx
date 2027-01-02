@@ -3,8 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-
-gsap.registerPlugin(ScrollTrigger);
+import { ScrollSplitText } from "./ScrollSplitText";
 
 /* =========================================================
    Box A: 4K Live Wallpapers (100% Video-Backed, Zero-Lag)
@@ -12,6 +11,7 @@ gsap.registerPlugin(ScrollTrigger);
 function WallpapersBox() {
   const [source, setSource] = useState<"4K" | "SAVED ON PC">("4K");
   const videoRef = useRef<HTMLVideoElement>(null);
+  const subRef = useRef<HTMLDivElement>(null);
 
   // Smooth zero-lag playback: GPU layer + pause automatically when scrolled offscreen
   useEffect(() => {
@@ -34,14 +34,20 @@ function WallpapersBox() {
   }, []);
 
   return (
-    <div className="flex h-full flex-col justify-between p-6 sm:p-8 lg:p-10">
+    <div className="swiss-box-inner flex h-full flex-col justify-between p-6 sm:p-8 lg:p-10">
       <div>
-        <h3 className="font-display text-2xl font-bold sm:text-3xl">
-          4K LIVE WALLPAPERS
-        </h3>
-        <p className="mt-1.5 text-xs font-medium text-[var(--text-secondary)]">
-          4K live stream with instant local library
-        </p>
+        <ScrollSplitText
+          as="h3"
+          mode="scroll"
+          lines={["4K LIVE WALLPAPERS"]}
+          subRef={subRef}
+          className="font-display text-2xl font-bold sm:text-3xl"
+        />
+        <div ref={subRef}>
+          <p className="mt-1.5 text-xs font-medium text-[var(--text-secondary)]">
+            4K live stream with instant local library
+          </p>
+        </div>
       </div>
 
       <div className="my-5 flex flex-wrap gap-2">
@@ -114,6 +120,7 @@ function WeatherBox() {
   const [weather, setWeather] = useState<WeatherType>("Rain");
   const videoSrc = WEATHER_VIDEO_MAP[weather];
   const videoRef = useRef<HTMLVideoElement>(null);
+  const subRef = useRef<HTMLDivElement>(null);
 
   // Smooth zero-lag playback: GPU layer + pause automatically when scrolled offscreen
   useEffect(() => {
@@ -136,15 +143,21 @@ function WeatherBox() {
   }, [videoSrc]);
 
   return (
-    <div className="flex h-full flex-col justify-between">
+    <div className="swiss-box-inner flex h-full flex-col justify-between">
       <div className="flex flex-1 flex-col justify-between p-6 sm:p-8 lg:p-10">
         <div>
-          <h3 className="font-display text-2xl font-bold sm:text-3xl">
-            WEATHER EFFECTS
-          </h3>
-          <p className="mt-1.5 text-xs font-medium text-[var(--text-secondary)]">
-            Persistent effects across all desktop backgrounds
-          </p>
+          <ScrollSplitText
+            as="h3"
+            mode="scroll"
+            lines={["WEATHER EFFECTS"]}
+            subRef={subRef}
+            className="font-display text-2xl font-bold sm:text-3xl"
+          />
+          <div ref={subRef}>
+            <p className="mt-1.5 text-xs font-medium text-[var(--text-secondary)]">
+              Persistent effects across all desktop backgrounds
+            </p>
+          </div>
         </div>
 
         <div className="my-5 flex flex-wrap gap-1.5">
@@ -184,7 +197,7 @@ function WeatherBox() {
         </div>
       </div>
 
-      <div className="swiss-border border-t bg-[#D4FF3E] px-6 py-3 text-[#111111] sm:px-8 lg:px-10">
+      <div className="swiss-lime-footer swiss-border origin-left border-t bg-[#D4FF3E] px-6 py-3 text-[#111111] will-change-transform sm:px-8 lg:px-10">
         <span className="micro-label">
           OVERLAY · {weather.toUpperCase()}
         </span>
@@ -199,34 +212,95 @@ function WeatherBox() {
 export function SwissBentoGrid() {
   const row1Ref = useRef<HTMLDivElement>(null);
   const row2Ref = useRef<HTMLDivElement>(null);
+  const customSubRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const ctx = gsap.context(() => {
-      [row1Ref.current, row2Ref.current].forEach((row) => {
-        if (!row) return;
-        const boxes = row.querySelectorAll(".swiss-box");
-        if (boxes.length === 0) return;
+    gsap.registerPlugin(ScrollTrigger);
+    const mm = gsap.matchMedia();
 
-        gsap.fromTo(
-          boxes,
-          { y: 16, opacity: 0.78 },
-          {
-            y: 0,
-            opacity: 1,
-            stagger: 0.05,
-            ease: "none",
-            scrollTrigger: {
-              trigger: row,
-              start: "top 92%",
-              end: "top 68%",
-              scrub: 1,
-            },
+    mm.add(
+      {
+        motion: "(prefers-reduced-motion: no-preference)",
+        reduced: "(prefers-reduced-motion: reduce)",
+      },
+      (context) => {
+        const { reduced } = context.conditions as {
+          motion: boolean;
+          reduced: boolean;
+        };
+
+        const rows = [row1Ref.current, row2Ref.current].filter(
+          Boolean
+        ) as HTMLDivElement[];
+
+        if (reduced) {
+          rows.forEach((row) => {
+            gsap.set(row.querySelectorAll(".swiss-box-inner"), {
+              opacity: 1,
+              y: 0,
+              scale: 1,
+              clipPath: "inset(0% 0% 0% 0%)",
+            });
+            gsap.set(row.querySelectorAll(".swiss-lime-footer"), {
+              scaleX: 1,
+            });
+          });
+          return;
+        }
+
+        rows.forEach((row) => {
+          const inners = row.querySelectorAll<HTMLElement>(".swiss-box-inner");
+          if (inners.length > 0) {
+            gsap.fromTo(
+              inners,
+              {
+                opacity: 0,
+                y: 44,
+                scale: 0.96,
+                clipPath: "inset(12% 0% 0% 0%)",
+              },
+              {
+                opacity: 1,
+                y: 0,
+                scale: 1,
+                clipPath: "inset(0% 0% 0% 0%)",
+                stagger: 0.08,
+                ease: "none",
+                scrollTrigger: {
+                  trigger: row,
+                  start: "top 90%",
+                  end: "top 45%",
+                  scrub: 0.9,
+                  fastScrollEnd: false,
+                },
+              }
+            );
           }
-        );
-      });
-    });
 
-    return () => ctx.revert();
+          const limeFooters =
+            row.querySelectorAll<HTMLElement>(".swiss-lime-footer");
+          if (limeFooters.length > 0) {
+            gsap.fromTo(
+              limeFooters,
+              { scaleX: 0 },
+              {
+                scaleX: 1,
+                ease: "none",
+                scrollTrigger: {
+                  trigger: row,
+                  start: "top 75%",
+                  end: "top 40%",
+                  scrub: 0.9,
+                  fastScrollEnd: false,
+                },
+              }
+            );
+          }
+        });
+      }
+    );
+
+    return () => mm.revert();
   }, []);
 
   return (
@@ -246,32 +320,40 @@ export function SwissBentoGrid() {
 
       {/* Row 2: Full-Width Windows Customization Banner (#D4FF3E 10% Accent) */}
       <div id="specs" ref={row2Ref}>
-        <div className="swiss-box swiss-border flex flex-col justify-between gap-6 border-b bg-[#D4FF3E] p-6 text-[#111111] sm:p-8 lg:flex-row lg:items-center lg:p-10">
-          <div>
-            <h3 className="font-display text-2xl font-bold sm:text-3xl">
-              WINDOWS CUSTOMIZATION
-            </h3>
-            <p className="mt-1.5 text-xs font-medium text-[#111111] sm:text-sm">
-              Built natively in Rust for zero taskbar or GPU lag
-            </p>
-          </div>
+        <div className="swiss-box swiss-border border-b bg-[#D4FF3E] text-[#111111]">
+          <div className="swiss-box-inner flex flex-col justify-between gap-6 p-6 sm:p-8 lg:flex-row lg:items-center lg:p-10">
+            <div>
+              <ScrollSplitText
+                as="h3"
+                mode="scroll"
+                lines={["WINDOWS CUSTOMIZATION"]}
+                subRef={customSubRef}
+                className="font-display text-2xl font-bold sm:text-3xl"
+              />
+              <div ref={customSubRef}>
+                <p className="mt-1.5 text-xs font-medium text-[#111111] sm:text-sm">
+                  Built natively in Rust for zero taskbar or GPU lag
+                </p>
+              </div>
+            </div>
 
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-            {[
-              "TASKBAR LOOK",
-              "CUSTOM CURSORS",
-              "LOCK SCREEN",
-              "16 WIDGETS",
-              "~8 MB NATIVE RUST",
-              "AUTO / 30 / 60 / 120 FPS",
-            ].map((pill) => (
-              <span
-                key={pill}
-                className="micro-label border border-[#111111] bg-[#FFFFFF] px-3 py-2 text-center text-[#111111]"
-              >
-                {pill}
-              </span>
-            ))}
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+              {[
+                "TASKBAR LOOK",
+                "CUSTOM CURSORS",
+                "LOCK SCREEN",
+                "16 WIDGETS",
+                "~8 MB NATIVE RUST",
+                "AUTO / 30 / 60 / 120 FPS",
+              ].map((pill) => (
+                <span
+                  key={pill}
+                  className="micro-label border border-[#111111] bg-[#FFFFFF] px-3 py-2 text-center text-[#111111]"
+                >
+                  {pill}
+                </span>
+              ))}
+            </div>
           </div>
         </div>
       </div>
