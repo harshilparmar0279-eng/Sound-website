@@ -40,7 +40,7 @@ export function DownloadProvider({ children }: { children: React.ReactNode }) {
     }
     const anchor = document.createElement("a");
     anchor.href = url;
-    anchor.setAttribute("download", "");
+    anchor.setAttribute("download", "Kinetics_3.7.0_x64_en-US.msi");
     anchor.rel = "noopener noreferrer";
     document.body.appendChild(anchor);
     anchor.click();

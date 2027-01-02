@@ -140,7 +140,7 @@ export function AboutPageContent() {
         if (creatorInner && creatorRef.current) {
           gsap.fromTo(
             creatorInner,
-            { opacity: 0, y: 28, scale: 0.97 },
+            { opacity: 0, y: 20, scale: 0.98 },
             {
               opacity: 1,
               y: 0,
@@ -148,9 +148,9 @@ export function AboutPageContent() {
               ease: "none",
               scrollTrigger: {
                 trigger: creatorRef.current,
-                start: "top 95%",
-                end: "+=140",
-                scrub: 0.8,
+                start: "top 98%",
+                end: "+=70",
+                scrub: 0.6,
                 fastScrollEnd: false,
               },
             }
@@ -160,7 +160,7 @@ export function AboutPageContent() {
         if (creatorBadge && creatorRef.current) {
           gsap.fromTo(
             creatorBadge,
-            { opacity: 0, y: 16, scale: 0.92 },
+            { opacity: 0, y: 12, scale: 0.94 },
             {
               opacity: 1,
               y: 0,
@@ -168,9 +168,9 @@ export function AboutPageContent() {
               ease: "none",
               scrollTrigger: {
                 trigger: creatorRef.current,
-                start: "top 95%",
-                end: "+=120",
-                scrub: 0.75,
+                start: "top 98%",
+                end: "+=60",
+                scrub: 0.6,
                 fastScrollEnd: false,
               },
             }
@@ -277,7 +277,7 @@ export function AboutPageContent() {
             <ScrollSplitText
               as="h2"
               mode="scroll"
-              end="+=140"
+              end="+=75"
               lines={["Created by Harshil Parmar"]}
               subRef={creatorSubRef}
               className="font-display mt-3 text-3xl font-bold sm:text-5xl"
