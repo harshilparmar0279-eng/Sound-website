@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Script from "next/script";
 import { Inter, JetBrains_Mono, Oswald } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 
 const oswald = Oswald({
@@ -51,6 +52,7 @@ export default function RootLayout({
     >
       <body className="min-h-screen bg-[#FFFFFF] text-[#111111] antialiased selection:bg-[#D4FF3E] selection:text-[#111111]">
         {children}
+        <Analytics />
 
         {gaId && (
           <>
