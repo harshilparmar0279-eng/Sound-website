@@ -27,17 +27,14 @@ export function SwissDownloadFooter() {
       id="download"
       className="w-full bg-[var(--bg-surface)] text-[var(--text-primary)]"
     >
-      {/* 2-Column Sharp Final Download Box */}
-      <div className="grid grid-cols-1 lg:grid-cols-12">
-        {/* Left: 100% FREE / ZERO ADS */}
-        <div className="swiss-border flex flex-col justify-between border-b p-6 sm:p-8 lg:col-span-6 lg:border-r lg:border-b-0 lg:p-10">
+      {/* Stacked Sharp Final Download Box */}
+      <div className="flex flex-col gap-6 p-6 sm:p-8 lg:p-10">
+        <div className="swiss-border flex flex-col justify-between gap-4 border-b pb-6 sm:flex-row sm:items-end">
           <h2 className="font-display text-4xl font-bold sm:text-6xl">
-            100% FREE
-            <br />
-            ZERO ADS
+            100% FREE · ZERO ADS
           </h2>
 
-          <div className="mt-6 flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-2">
             {["KINETICS", "WIN 10/11", "64-BIT", "~8 MB"].map((tag) => (
               <span
                 key={tag}
@@ -49,8 +46,8 @@ export function SwissDownloadFooter() {
           </div>
         </div>
 
-        {/* Right: Solid CTA + Mobile Copy Link (No placeholder download counter) */}
-        <div className="flex flex-col justify-center gap-6 p-6 sm:p-8 lg:col-span-6 lg:p-10">
+        {/* Full-Width CTA + Mobile Copy Link */}
+        <div className="flex flex-col justify-center gap-6">
           <div>
             <button
               type="button"

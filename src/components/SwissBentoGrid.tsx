@@ -62,7 +62,7 @@ function WallpapersBox() {
       </div>
 
       <div
-        className="swiss-border relative h-40 overflow-hidden border bg-[#111111]"
+        className="swiss-border relative aspect-[1280/678] w-full max-w-5xl overflow-hidden border bg-[#111111]"
         style={{ contain: "layout paint" }}
       >
         <video
@@ -165,7 +165,7 @@ function WeatherBox() {
         </div>
 
         <div
-          className="swiss-border relative h-40 w-full overflow-hidden border bg-[#111111]"
+          className="swiss-border relative aspect-video w-full max-w-5xl overflow-hidden border bg-[#111111]"
           style={{ contain: "layout paint" }}
         >
           <video
@@ -234,15 +234,12 @@ export function SwissBentoGrid() {
       id="features"
       className="w-full bg-[var(--bg-surface)] text-[var(--text-primary)]"
     >
-      {/* Row 1: 4K Live Wallpapers (6) + Weather Effects (6) */}
-      <div
-        ref={row1Ref}
-        className="swiss-border grid grid-cols-1 border-b lg:grid-cols-12"
-      >
-        <div className="swiss-box swiss-border border-b lg:col-span-6 lg:border-r lg:border-b-0">
+      {/* Row 1: 4K Live Wallpapers (Full-Width) + Weather Effects Stacked Below */}
+      <div ref={row1Ref} className="swiss-border flex flex-col border-b">
+        <div className="swiss-box swiss-border border-b">
           <WallpapersBox />
         </div>
-        <div className="swiss-box lg:col-span-6">
+        <div className="swiss-box">
           <WeatherBox />
         </div>
       </div>
