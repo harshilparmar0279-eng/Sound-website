@@ -18,33 +18,16 @@ interface ThemeContextValue {
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
-const STORAGE_KEY = "mc_swiss_theme";
-
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setThemeState] = useState<SiteTheme>("light");
+  const [theme, setThemeState] = useState<SiteTheme>("dark");
 
   useEffect(() => {
-    try {
-      const saved = window.localStorage.getItem(STORAGE_KEY);
-      if (saved === "dark" || saved === "light") {
-        setThemeState(saved);
-        document.documentElement.setAttribute("data-theme", saved);
-      } else {
-        document.documentElement.setAttribute("data-theme", "light");
-      }
-    } catch {
-      document.documentElement.setAttribute("data-theme", "light");
-    }
+    document.documentElement.setAttribute("data-theme", "dark");
   }, []);
 
   const setTheme = useCallback((next: SiteTheme) => {
     setThemeState(next);
     document.documentElement.setAttribute("data-theme", next);
-    try {
-      window.localStorage.setItem(STORAGE_KEY, next);
-    } catch {
-      // Ignore storage failures
-    }
   }, []);
 
   const toggleTheme = useCallback(() => {

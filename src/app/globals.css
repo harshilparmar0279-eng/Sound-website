@@ -1,24 +1,9 @@
 @import "tailwindcss";
 
 /* =========================================================
-   White Theme (Default) & 60-40-10 Black Theme Tokens
+   60-40-10 Black Theme (Default) & White Theme Tokens
    ========================================================= */
 :root,
-[data-theme="light"] {
-  --bg-page: #ffffff;
-  --bg-surface: #ffffff;
-  --bg-raised: #f4f4f2;
-  --bg-stage: #bee3ff;
-  --text-primary: #111111;
-  --text-secondary: #525252;
-  --border-hairline: #111111;
-  --accent-lime: #d4ff3e;
-  --cta-bg: #111111;
-  --cta-text: #ffffff;
-  --focus-ring: #111111;
-}
-
-/* 60% #141415 Primary | 40% #1C1C1F/#232326/#EDEDED Surfaces & Text | 10% #D4FF3E Accent */
 [data-theme="dark"] {
   --bg-page: #141415;
   --bg-surface: #1c1c1f;
@@ -31,6 +16,20 @@
   --cta-bg: #ededed;
   --cta-text: #141415;
   --focus-ring: #d4ff3e;
+}
+
+[data-theme="light"] {
+  --bg-page: #ffffff;
+  --bg-surface: #ffffff;
+  --bg-raised: #f4f4f2;
+  --bg-stage: #bee3ff;
+  --text-primary: #111111;
+  --text-secondary: #525252;
+  --border-hairline: #111111;
+  --accent-lime: #d4ff3e;
+  --cta-bg: #111111;
+  --cta-text: #ffffff;
+  --focus-ring: #111111;
 }
 
 html {

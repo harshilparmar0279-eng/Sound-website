@@ -46,9 +46,10 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      data-theme="dark"
       className={`${oswald.variable} ${inter.variable} ${jetbrainsMono.variable}`}
     >
-      <body className="min-h-screen bg-[#FFFFFF] text-[#111111] antialiased selection:bg-[#D4FF3E] selection:text-[#111111]">
+      <body className="min-h-screen bg-[#141415] text-[#EDEDED] antialiased selection:bg-[#D4FF3E] selection:text-[#111111]">
         {children}
         <Analytics />
 
