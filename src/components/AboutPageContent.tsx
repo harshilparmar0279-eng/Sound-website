@@ -1,11 +1,10 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef } from "react";
 import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ScrollSplitText } from "./ScrollSplitText";
-import { useSmoothScroll } from "./SmoothScrollProvider";
 
 const SERVICES = [
   {
@@ -35,42 +34,11 @@ const SERVICES = [
   },
 ];
 
-const PROBLEM_OPTIONS = [
-  "Download / Install Issue",
-  "Lyrics Not Syncing",
-  "Beat Glow / Wallpaper Issue",
-  "App Bug or Crash",
-  "Feature Suggestion",
-  "Other Problem",
-] as const;
-
-type FormErrors = {
-  name?: string;
-  email?: string;
-  problemCategory?: string;
-  problemDetails?: string;
-};
-
 export function AboutPageContent() {
-  const { scrollTo } = useSmoothScroll();
-
   const heroSubRef = useRef<HTMLDivElement>(null);
   const servicesSectionRef = useRef<HTMLElement>(null);
   const creatorRef = useRef<HTMLElement>(null);
   const creatorSubRef = useRef<HTMLParagraphElement>(null);
-  const formSectionRef = useRef<HTMLElement>(null);
-  const formSubRef = useRef<HTMLDivElement>(null);
-
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [problemCategory, setProblemCategory] = useState<string>("");
-  const [problemDetails, setProblemDetails] = useState("");
-  const [honey, setHoney] = useState("");
-  const [errors, setErrors] = useState<FormErrors>({});
-  const [status, setStatus] = useState<"idle" | "sending" | "success" | "error">(
-    "idle"
-  );
-  const [errorMessage, setErrorMessage] = useState("");
 
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
@@ -99,10 +67,6 @@ export function AboutPageContent() {
           creatorRef.current?.querySelector<HTMLElement>(".about-creator-inner");
         const creatorBadge =
           creatorRef.current?.querySelector<HTMLElement>(".about-creator-badge");
-        const formItems =
-          formSectionRef.current?.querySelectorAll<HTMLElement>(
-            ".about-form-anim"
-          ) ?? [];
 
         if (reduced) {
           gsap.set(cards, {
@@ -118,12 +82,6 @@ export function AboutPageContent() {
           });
           if (creatorInner) gsap.set(creatorInner, { opacity: 1, y: 0, scaleX: 1 });
           if (creatorBadge) gsap.set(creatorBadge, { opacity: 1, y: 0, scale: 1 });
-          gsap.set(formItems, {
-            opacity: 1,
-            y: 0,
-            scale: 1,
-            clipPath: "inset(0% 0% 0% 0%)",
-          });
           return;
         }
 
@@ -191,7 +149,7 @@ export function AboutPageContent() {
               scrollTrigger: {
                 trigger: creatorRef.current,
                 start: "top 95%",
-                end: "+=160",
+                end: "+=140",
                 scrub: 0.8,
                 fastScrollEnd: false,
               },
@@ -218,126 +176,11 @@ export function AboutPageContent() {
             }
           );
         }
-
-        if (formItems.length > 0 && formSectionRef.current) {
-          gsap.fromTo(
-            formItems,
-            {
-              opacity: 0,
-              y: 24,
-              scale: 0.97,
-              clipPath: "inset(12% 0% 0% 0%)",
-            },
-            {
-              opacity: 1,
-              y: 0,
-              scale: 1,
-              clipPath: "inset(0% 0% 0% 0%)",
-              stagger: 0.05,
-              ease: "none",
-              scrollTrigger: {
-                trigger: formSectionRef.current,
-                start: "top 96%",
-                end: "+=180",
-                scrub: 0.75,
-                fastScrollEnd: false,
-              },
-            }
-          );
-        }
       }
     );
 
     return () => mm.revert();
   }, []);
-
-  const validate = (): FormErrors => {
-    const next: FormErrors = {};
-    if (!name.trim()) {
-      next.name = "Please enter your name.";
-    }
-    const trimmedEmail = email.trim();
-    const isBasicEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail);
-    const isGmail = /@(gmail\.com|googlemail\.com)$/i.test(trimmedEmail);
-    if (!trimmedEmail) {
-      next.email = "Please enter your Gmail address.";
-    } else if (!isBasicEmail || !isGmail) {
-      next.email = "Please enter a valid Gmail address (e.g. yourname@gmail.com).";
-    }
-    if (!problemCategory) {
-      next.problemCategory = "Please select the problem you are facing.";
-    }
-    if (problemDetails.trim().length < 5) {
-      next.problemDetails =
-        "Please describe your problem (at least 5 characters).";
-    }
-    return next;
-  };
-
-  const handleCancel = () => {
-    setName("");
-    setEmail("");
-    setProblemCategory("");
-    setProblemDetails("");
-    setErrors({});
-    setErrorMessage("");
-    setStatus("idle");
-    scrollTo("#about-top");
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const nextErrors = validate();
-    if (Object.keys(nextErrors).length > 0) {
-      setErrors(nextErrors);
-      return;
-    }
-
-    setErrors({});
-    setErrorMessage("");
-    setStatus("sending");
-
-    try {
-      const res = await fetch("/api/feedback", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          name: name.trim(),
-          email: email.trim(),
-          problemCategory,
-          problemDetails: problemDetails.trim(),
-          website: honey,
-        }),
-      });
-
-      const data = (await res.json()) as {
-        ok?: boolean;
-        error?: string;
-      };
-
-      if (!res.ok || !data.ok) {
-        setErrorMessage(
-          data.error?.trim() ||
-            "Could not send message right now. Please try again."
-        );
-        setStatus("error");
-        return;
-      }
-
-      setStatus("success");
-      setName("");
-      setEmail("");
-      setProblemCategory("");
-      setProblemDetails("");
-    } catch {
-      setErrorMessage(
-        "Could not send message right now. Please try again."
-      );
-      setStatus("error");
-    }
-  };
 
   return (
     <main id="about-top" className="w-full bg-[var(--bg-page)] text-[var(--text-primary)]">
@@ -373,12 +216,6 @@ export function AboutPageContent() {
             >
               ← BACK TO KINETICS
             </Link>
-            <a
-              href="#feedback"
-              className="micro-label border-2 border-[#111111] bg-[#D4FF3E] px-5 py-3 text-[#111111] shadow-[4px_4px_0px_#111111] transition-colors hover:bg-[#111111] hover:text-[#D4FF3E]"
-            >
-              SEND FEEDBACK ↓
-            </a>
           </div>
         </div>
       </section>
@@ -452,194 +289,6 @@ export function AboutPageContent() {
           >
             Built with care to give every Windows user a better music experience.
           </p>
-        </div>
-      </section>
-
-      {/* 4. Animated Feedback & Help Form */}
-      <section
-        id="feedback"
-        ref={formSectionRef}
-        className="swiss-border border-b bg-[var(--bg-page)] p-6 sm:p-8 lg:p-10"
-      >
-        <div className="mx-auto max-w-4xl">
-          <div className="mb-8">
-            <ScrollSplitText
-              as="h2"
-              mode="scroll"
-              end="+=140"
-              lines={["HAVE A PROBLEM OR IDEA?"]}
-              subRef={formSubRef}
-              className="font-display text-3xl font-bold sm:text-5xl"
-            />
-            <div ref={formSubRef}>
-              <p className="mt-2 text-xs font-medium text-[var(--text-secondary)] sm:text-sm">
-                Tell us what happened — we read every message and reply directly
-                to your Gmail.
-              </p>
-            </div>
-          </div>
-
-          <form
-            onSubmit={handleSubmit}
-            noValidate
-            className="about-form-anim swiss-border border bg-[var(--bg-surface)] p-6 will-change-transform sm:p-8"
-          >
-            {/* Honeypot anti-spam field */}
-            <input
-              type="text"
-              name="_honey"
-              value={honey}
-              onChange={(e) => setHoney(e.target.value)}
-              tabIndex={-1}
-              autoComplete="new-password"
-              className="hidden"
-              aria-hidden="true"
-            />
-
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-              {/* Name (Required) */}
-              <div className="about-form-anim flex flex-col gap-2">
-                <label htmlFor="fb-name" className="micro-label">
-                  NAME *
-                </label>
-                <input
-                  id="fb-name"
-                  type="text"
-                  required
-                  value={name}
-                  onChange={(e) => {
-                    setName(e.target.value);
-                    if (errors.name) setErrors((p) => ({ ...p, name: undefined }));
-                  }}
-                  placeholder="Your full name"
-                  className="swiss-border border bg-[var(--bg-raised)] px-4 py-3 text-sm font-medium text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] focus:outline-2 focus:outline-[#D4FF3E]"
-                />
-                {errors.name && (
-                  <span className="text-xs font-semibold text-[#e11d48]">
-                    {errors.name}
-                  </span>
-                )}
-              </div>
-
-              {/* Gmail ID (Required) */}
-              <div className="about-form-anim flex flex-col gap-2">
-                <label htmlFor="fb-email" className="micro-label">
-                  GMAIL ID *
-                </label>
-                <input
-                  id="fb-email"
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => {
-                    setEmail(e.target.value);
-                    if (errors.email) setErrors((p) => ({ ...p, email: undefined }));
-                  }}
-                  placeholder="yourname@gmail.com"
-                  className="swiss-border border bg-[var(--bg-raised)] px-4 py-3 text-sm font-medium text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] focus:outline-2 focus:outline-[#D4FF3E]"
-                />
-                {errors.email && (
-                  <span className="text-xs font-semibold text-[#e11d48]">
-                    {errors.email}
-                  </span>
-                )}
-              </div>
-            </div>
-
-            {/* Which Problem Are You Facing? (Required) */}
-            <div className="about-form-anim mt-6 flex flex-col gap-2">
-              <span className="micro-label">
-                WHICH PROBLEM ARE YOU FACING? *
-              </span>
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
-                {PROBLEM_OPTIONS.map((option) => {
-                  const selected = problemCategory === option;
-                  return (
-                    <button
-                      key={option}
-                      type="button"
-                      onClick={() => {
-                        setProblemCategory(option);
-                        if (errors.problemCategory) {
-                          setErrors((p) => ({ ...p, problemCategory: undefined }));
-                        }
-                      }}
-                      className={`swiss-border cursor-pointer border px-3.5 py-2.5 text-left text-xs font-semibold transition-colors ${
-                        selected
-                          ? "bg-[#D4FF3E] text-[#111111]"
-                          : "bg-[var(--bg-raised)] text-[var(--text-primary)] hover:bg-[#111111] hover:text-[#D4FF3E]"
-                      }`}
-                    >
-                      {option}
-                    </button>
-                  );
-                })}
-              </div>
-              {errors.problemCategory && (
-                <span className="text-xs font-semibold text-[#e11d48]">
-                  {errors.problemCategory}
-                </span>
-              )}
-            </div>
-
-            {/* Describe Your Problem / Any Other Problem (Required) */}
-            <div className="about-form-anim mt-6 flex flex-col gap-2">
-              <label htmlFor="fb-details" className="micro-label">
-                DESCRIBE YOUR PROBLEM / ANY OTHER PROBLEM *
-              </label>
-              <textarea
-                id="fb-details"
-                required
-                rows={4}
-                value={problemDetails}
-                onChange={(e) => {
-                  setProblemDetails(e.target.value);
-                  if (errors.problemDetails) {
-                    setErrors((p) => ({ ...p, problemDetails: undefined }));
-                  }
-                }}
-                placeholder="Explain your problem in simple words..."
-                className="swiss-border border bg-[var(--bg-raised)] px-4 py-3 text-sm font-medium text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] focus:outline-2 focus:outline-[#D4FF3E]"
-              />
-              {errors.problemDetails && (
-                <span className="text-xs font-semibold text-[#e11d48]">
-                  {errors.problemDetails}
-                </span>
-              )}
-            </div>
-
-            {/* Status Feedback Banners */}
-            {status === "success" && (
-              <div className="mt-6 border border-[#111111] bg-[#D4FF3E] px-4 py-3 text-xs font-bold text-[#111111] sm:text-sm">
-                Thank you! Your message has been sent. We&apos;ll reply to your
-                Gmail soon.
-              </div>
-            )}
-            {status === "error" && (
-              <div className="mt-6 border border-[#e11d48] bg-[#e11d48]/10 px-4 py-3 text-xs font-bold text-[#e11d48] sm:text-sm">
-                {errorMessage ||
-                  "Could not send right now. Your text is safe — please try again in a moment."}
-              </div>
-            )}
-
-            {/* Exact Action Buttons: Submit + Cancel */}
-            <div className="about-form-anim mt-6 flex flex-col gap-3 sm:flex-row">
-              <button
-                type="submit"
-                disabled={status === "sending"}
-                className="micro-label flex-1 cursor-pointer border-2 border-[#111111] bg-[#111111] px-6 py-4 text-center text-[#FFFFFF] transition-colors duration-150 hover:bg-[#D4FF3E] hover:text-[#111111] disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                {status === "sending" ? "SENDING..." : "SUBMIT"}
-              </button>
-              <button
-                type="button"
-                onClick={handleCancel}
-                className="micro-label swiss-border cursor-pointer border bg-[var(--bg-surface)] px-8 py-4 text-center text-[var(--text-primary)] transition-colors duration-150 hover:bg-[var(--bg-raised)]"
-              >
-                CANCEL
-              </button>
-            </div>
-          </form>
         </div>
       </section>
     </main>
