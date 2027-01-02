@@ -197,10 +197,6 @@ export function AboutPageContent() {
     if (!problemCategory) {
       next.problemCategory = "Please select the problem you are facing.";
     }
-    if (problemDetails.trim().length < 10) {
-      next.problemDetails =
-        "Please describe your problem in at least 10 characters.";
-    }
     return next;
   };
 
@@ -226,29 +222,33 @@ export function AboutPageContent() {
     setStatus("sending");
 
     try {
-      const res = await fetch(
-        "https://formsubmit.co/ajax/spidermanindian027@gmail.com",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Accept: "application/json",
-          },
-          body: JSON.stringify({
-            name: name.trim(),
-            email: email.trim(),
-            _replyto: email.trim(),
-            problem_category: problemCategory,
-            problem_details: problemDetails.trim(),
-            _subject: `Kinetics Website Feedback: ${problemCategory}`,
-            _template: "table",
-            _honey: honey,
-          }),
-        }
-      );
+      const res = await fetch("/api/feedback", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({
+          name: name.trim(),
+          email: email.trim(),
+          problemCategory,
+          problemDetails: problemDetails.trim(),
+          honey,
+        }),
+      });
 
-      if (!res.ok) {
+      const data = (await res.json()) as {
+        ok?: boolean;
+        mode?: string;
+        mailtoUrl?: string;
+      };
+
+      if (!res.ok || !data.ok) {
         throw new Error("Failed to send");
+      }
+
+      if (data.mode === "mailto" && data.mailtoUrl) {
+        window.location.href = data.mailtoUrl;
       }
 
       setStatus("success");
@@ -492,14 +492,13 @@ export function AboutPageContent() {
               )}
             </div>
 
-            {/* Describe Your Problem / Any Other Problem (Required) */}
+            {/* Describe Your Problem / Any Other Problem (Optional) */}
             <div className="about-form-anim mt-6 flex flex-col gap-2">
               <label htmlFor="fb-details" className="micro-label">
-                DESCRIBE YOUR PROBLEM / ANY OTHER PROBLEM *
+                DESCRIBE YOUR PROBLEM / ANY OTHER PROBLEM (OPTIONAL)
               </label>
               <textarea
                 id="fb-details"
-                required
                 rows={4}
                 value={problemDetails}
                 onChange={(e) => {
@@ -511,11 +510,6 @@ export function AboutPageContent() {
                 placeholder="Explain your problem in simple words..."
                 className="swiss-border border bg-[var(--bg-raised)] px-4 py-3 text-sm font-medium text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] focus:outline-2 focus:outline-[#D4FF3E]"
               />
-              {errors.problemDetails && (
-                <span className="text-xs font-semibold text-[#e11d48]">
-                  {errors.problemDetails}
-                </span>
-              )}
             </div>
 
             {/* Status Feedback Banners */}
