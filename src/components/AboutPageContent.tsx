@@ -69,6 +69,7 @@ export function AboutPageContent() {
   const [status, setStatus] = useState<"idle" | "sending" | "success" | "error">(
     "idle"
   );
+  const [errorMessage, setErrorMessage] = useState("");
 
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
@@ -206,6 +207,7 @@ export function AboutPageContent() {
     setProblemCategory("");
     setProblemDetails("");
     setErrors({});
+    setErrorMessage("");
     setStatus("idle");
     scrollTo("#about-top");
   };
@@ -219,36 +221,49 @@ export function AboutPageContent() {
     }
 
     setErrors({});
+    setErrorMessage("");
     setStatus("sending");
 
     try {
-      const res = await fetch("/api/feedback", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-        },
-        body: JSON.stringify({
-          name: name.trim(),
-          email: email.trim(),
-          problemCategory,
-          problemDetails: problemDetails.trim(),
-          honey,
-        }),
-      });
+      const res = await fetch(
+        "https://formsubmit.co/ajax/spidermanindian027@gmail.com",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+          body: JSON.stringify({
+            name: name.trim(),
+            email: email.trim(),
+            _replyto: email.trim(),
+            problem_category: problemCategory,
+            problem_details:
+              problemDetails.trim() || "(No extra details provided)",
+            _subject: `Kinetics Website Feedback: ${problemCategory}`,
+            _template: "table",
+            _captcha: "false",
+            _honey: honey,
+          }),
+        }
+      );
 
       const data = (await res.json()) as {
-        ok?: boolean;
-        mode?: string;
-        mailtoUrl?: string;
+        success?: boolean | string;
+        message?: string;
       };
 
-      if (!res.ok || !data.ok) {
-        throw new Error("Failed to send");
-      }
+      const isDelivered =
+        res.ok && (data.success === true || data.success === "true");
 
-      if (data.mode === "mailto" && data.mailtoUrl) {
-        window.location.href = data.mailtoUrl;
+      if (!isDelivered) {
+        console.error("FormSubmit response:", data);
+        setErrorMessage(
+          data.message?.trim() ||
+            "Could not send right now. Please try again in a moment."
+        );
+        setStatus("error");
+        return;
       }
 
       setStatus("success");
@@ -256,7 +271,11 @@ export function AboutPageContent() {
       setEmail("");
       setProblemCategory("");
       setProblemDetails("");
-    } catch {
+    } catch (err) {
+      console.error("FormSubmit network error:", err);
+      setErrorMessage(
+        "Network error while reaching FormSubmit. Your text is safe — please try again."
+      );
       setStatus("error");
     }
   };
@@ -401,7 +420,7 @@ export function AboutPageContent() {
               value={honey}
               onChange={(e) => setHoney(e.target.value)}
               tabIndex={-1}
-              autoComplete="off"
+              autoComplete="new-password"
               className="hidden"
               aria-hidden="true"
             />
@@ -521,8 +540,8 @@ export function AboutPageContent() {
             )}
             {status === "error" && (
               <div className="mt-6 border border-[#e11d48] bg-[#e11d48]/10 px-4 py-3 text-xs font-bold text-[#e11d48] sm:text-sm">
-                Could not send right now. Your text is safe — please try again
-                in a moment.
+                {errorMessage ||
+                  "Could not send right now. Your text is safe — please try again in a moment."}
               </div>
             )}
 
