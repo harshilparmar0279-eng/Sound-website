@@ -310,11 +310,11 @@ export function SwissHero() {
             22 synced lyric styles and 4K live wallpapers for Windows 10 and 11
           </p>
 
-          <div className="flex flex-col items-start gap-3">
+          <div className="flex w-full flex-col items-stretch gap-3">
             <button
               type="button"
               onClick={() => triggerDownload("hero")}
-              className="w-full cursor-pointer border-2 border-[#111111] bg-[#D4FF3E] px-7 py-4 text-center text-xs font-bold tracking-[0.08em] text-[#111111] uppercase shadow-[4px_4px_0px_#111111] transition-[transform,background-color,color] duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-[#111111] hover:text-[#D4FF3E] sm:w-auto"
+              className="w-full cursor-pointer border-2 border-[#111111] bg-[#D4FF3E] px-10 py-5 text-center text-sm font-extrabold tracking-[0.1em] text-[#111111] uppercase shadow-[6px_6px_0px_#111111] transition-[transform,background-color,color] duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-[#111111] hover:text-[#D4FF3E] sm:text-base"
             >
               DOWNLOAD FOR WINDOWS
             </button>

@@ -106,7 +106,7 @@ export function SwissDownloadFooter() {
               ref={ctaBtnRef}
               type="button"
               onClick={() => triggerDownload("footer")}
-              className="w-full cursor-pointer border-2 border-[#111111] bg-[#D4FF3E] px-6 py-5 text-center text-sm font-bold tracking-[0.08em] text-[#111111] uppercase shadow-[4px_4px_0px_#111111] transition-[background-color,color] duration-150 will-change-transform hover:bg-[#111111] hover:text-[#D4FF3E]"
+              className="w-full cursor-pointer border-2 border-[#111111] bg-[#D4FF3E] px-8 py-6 text-center text-base font-extrabold tracking-[0.1em] text-[#111111] uppercase shadow-[6px_6px_0px_#111111] transition-[background-color,color] duration-150 will-change-transform hover:bg-[#111111] hover:text-[#D4FF3E] sm:text-lg"
             >
               DOWNLOAD FREE (.MSI)
             </button>
