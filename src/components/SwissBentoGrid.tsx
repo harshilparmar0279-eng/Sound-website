@@ -87,6 +87,45 @@ function WallpapersBox() {
           </div>
         </div>
 
+        {/* Middle Scroll-Animated Wallpaper Details & Specs */}
+        <div className="flex flex-col gap-3">
+          <div className="swiss-stagger-btn swiss-border border bg-[var(--bg-raised)] p-4 will-change-transform">
+            <span className="micro-label text-[var(--text-secondary)]">
+              SOURCE · {source}
+            </span>
+            <p className="mt-1.5 text-xs font-medium leading-relaxed text-[var(--text-primary)] sm:text-sm">
+              {source === "4K"
+                ? "Dual-source 4K stream rendered behind desktop icons with zero taskbar clutter."
+                : "Instant offline playback from your saved local PC wallpaper library."}
+            </p>
+          </div>
+
+          <div className="swiss-stagger-btn swiss-border flex items-center justify-between border px-3.5 py-2.5 will-change-transform">
+            <span className="micro-label text-[var(--text-secondary)]">
+              GAME MODE
+            </span>
+            <span className="font-mono-num text-[11px] font-bold">
+              AUTO-PAUSE
+            </span>
+          </div>
+          <div className="swiss-stagger-btn swiss-border flex items-center justify-between border px-3.5 py-2.5 will-change-transform">
+            <span className="micro-label text-[var(--text-secondary)]">
+              BACKGROUND
+            </span>
+            <span className="font-mono-num text-[11px] font-bold">
+              BLACK · WHITE · LIVE
+            </span>
+          </div>
+          <div className="swiss-stagger-btn swiss-border flex items-center justify-between border px-3.5 py-2.5 will-change-transform">
+            <span className="micro-label text-[var(--text-secondary)]">
+              ENGINE
+            </span>
+            <span className="font-mono-num text-[11px] font-bold">
+              ~8 MB NATIVE RUST
+            </span>
+          </div>
+        </div>
+
         <div className="swiss-border flex flex-wrap gap-2 border-t pt-4">
           <span className="border border-[#111111] bg-[#FFFFFF] px-2.5 py-1 font-mono-num text-[11px] font-bold text-[#111111]">
             {source === "4K" ? "3840×2160" : "LOCAL CACHE"}

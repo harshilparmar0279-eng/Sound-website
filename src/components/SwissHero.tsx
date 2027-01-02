@@ -26,6 +26,15 @@ const LYRIC_VIDEO_MAP: Record<LyricMode, string> = {
   Code: "/videos/lyrics/code.mp4",
 };
 
+const LYRIC_DESCRIPTIONS: Record<LyricMode, string> = {
+  Sketch: "Hand-drawn marker strokes with 12 FPS boil.",
+  "Fly-Through": "3D kinetic depth tunnel synced to every beat.",
+  Bloom: "Soft radiant light-bloom lyric glow.",
+  "Big Words": "High-impact condensed punch typography.",
+  Stars: "Drifting starfield canvas with crisp lyrics.",
+  Code: "Syntax-highlighted terminal lyric view.",
+};
+
 const HERO_LINES = [
   "FEEL THE RHYTHM NOW",
   "NEON STATIC ON GLASS",
@@ -108,7 +117,7 @@ export function SwissHero() {
           );
         }
 
-        // Staggered bidirectional scroll scrub for lyric mode buttons (Sketch, Fly-Through, Bloom, Big Words, Stars, Code)
+        // Staggered bidirectional scroll scrub for lyric mode buttons & spec rows
         if (stageSectionRef.current) {
           const modeBtns =
             stageSectionRef.current.querySelectorAll<HTMLElement>(
@@ -128,6 +137,31 @@ export function SwissHero() {
                   trigger: stageSectionRef.current,
                   start: "top 92%",
                   end: "top 58%",
+                  scrub: 0.8,
+                  fastScrollEnd: false,
+                },
+              }
+            );
+          }
+
+          const detailRows =
+            stageSectionRef.current.querySelectorAll<HTMLElement>(
+              ".lyric-detail-row"
+            );
+          if (detailRows.length > 0) {
+            gsap.fromTo(
+              detailRows,
+              { opacity: 0, y: 18, scale: 0.96 },
+              {
+                opacity: 1,
+                y: 0,
+                scale: 1,
+                stagger: 0.06,
+                ease: "none",
+                scrollTrigger: {
+                  trigger: stageSectionRef.current,
+                  start: "top 86%",
+                  end: "top 52%",
                   scrub: 0.8,
                   fastScrollEnd: false,
                 },
@@ -328,6 +362,43 @@ export function SwissHero() {
                     </button>
                   ))}
                 </div>
+              </div>
+            </div>
+
+            {/* Middle Scroll-Animated Style Details & Specs */}
+            <div className="flex flex-col gap-3">
+              <div className="lyric-detail-row swiss-border border bg-[var(--bg-raised)] p-4 will-change-transform">
+                <span className="micro-label text-[var(--text-secondary)]">
+                  STYLE PREVIEW · {mode.toUpperCase()}
+                </span>
+                <p className="mt-1.5 text-xs font-medium leading-relaxed text-[var(--text-primary)] sm:text-sm">
+                  {LYRIC_DESCRIPTIONS[mode]}
+                </p>
+              </div>
+
+              <div className="lyric-detail-row swiss-border flex items-center justify-between border px-3.5 py-2.5 will-change-transform">
+                <span className="micro-label text-[var(--text-secondary)]">
+                  SMTC SYNC
+                </span>
+                <span className="font-mono-num text-[11px] font-bold">
+                  SPOTIFY · YOUTUBE
+                </span>
+              </div>
+              <div className="lyric-detail-row swiss-border flex items-center justify-between border px-3.5 py-2.5 will-change-transform">
+                <span className="micro-label text-[var(--text-secondary)]">
+                  BACKGROUNDS
+                </span>
+                <span className="font-mono-num text-[11px] font-bold">
+                  LIVE · COVER · AURA
+                </span>
+              </div>
+              <div className="lyric-detail-row swiss-border flex items-center justify-between border px-3.5 py-2.5 will-change-transform">
+                <span className="micro-label text-[var(--text-secondary)]">
+                  FRAME PACING
+                </span>
+                <span className="font-mono-num text-[11px] font-bold">
+                  AUTO / 30 / 60 / 120 FPS
+                </span>
               </div>
             </div>
 
