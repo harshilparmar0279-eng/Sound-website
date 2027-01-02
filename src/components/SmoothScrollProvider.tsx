@@ -28,10 +28,12 @@ const SmoothScrollContext = createContext<SmoothScrollContextValue>({
 
 export function SmoothScrollProvider({
   children,
+  defaultPreloaderDone = false,
 }: {
   children: React.ReactNode;
+  defaultPreloaderDone?: boolean;
 }) {
-  const [preloaderDone, setPreloaderDone] = useState(false);
+  const [preloaderDone, setPreloaderDone] = useState(defaultPreloaderDone);
   const lenisRef = useRef<Lenis | null>(null);
   const velocityRef = useRef(0);
 
