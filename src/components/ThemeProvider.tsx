@@ -8,7 +8,7 @@ import React, {
   useState,
 } from "react";
 
-export type SiteTheme = "dark" | "light";
+export type SiteTheme = "light" | "dark";
 
 interface ThemeContextValue {
   theme: SiteTheme;
@@ -18,22 +18,22 @@ interface ThemeContextValue {
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
-const STORAGE_KEY = "mc_site_theme";
+const STORAGE_KEY = "mc_swiss_theme";
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setThemeState] = useState<SiteTheme>("dark");
+  const [theme, setThemeState] = useState<SiteTheme>("light");
 
   useEffect(() => {
     try {
       const saved = window.localStorage.getItem(STORAGE_KEY);
-      if (saved === "light" || saved === "dark") {
+      if (saved === "dark" || saved === "light") {
         setThemeState(saved);
         document.documentElement.setAttribute("data-theme", saved);
       } else {
-        document.documentElement.setAttribute("data-theme", "dark");
+        document.documentElement.setAttribute("data-theme", "light");
       }
     } catch {
-      document.documentElement.setAttribute("data-theme", "dark");
+      document.documentElement.setAttribute("data-theme", "light");
     }
   }, []);
 
@@ -48,18 +48,14 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const toggleTheme = useCallback(() => {
-    setTheme(theme === "dark" ? "light" : "dark");
+    setTheme(theme === "light" ? "dark" : "light");
   }, [theme, setTheme]);
 
   return (
     <ThemeContext.Provider value={{ theme, setTheme, toggleTheme }}>
       <div
         data-theme={theme}
-        className={`min-h-screen transition-colors duration-300 ${
-          theme === "light"
-            ? "bg-[#fbfaf7] text-[#111216]"
-            : "bg-[#0b0c0f] text-white"
-        }`}
+        className="min-h-screen bg-[var(--bg-page)] text-[var(--text-primary)] transition-colors duration-200"
       >
         {children}
       </div>

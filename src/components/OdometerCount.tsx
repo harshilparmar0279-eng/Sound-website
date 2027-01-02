@@ -11,7 +11,7 @@ function RollingDigit({ digit }: { digit: string }) {
   }
 
   return (
-    <span className="relative inline-block h-[1.15em] w-[0.62em] overflow-hidden align-bottom">
+    <span className="relative inline-block h-[1.1em] w-[0.58em] overflow-hidden align-bottom">
       <span
         className="flex flex-col transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform"
         style={{
@@ -21,7 +21,7 @@ function RollingDigit({ digit }: { digit: string }) {
         {DIGITS.map((d) => (
           <span
             key={d}
-            className="flex h-[1.15em] items-center justify-center leading-none"
+            className="flex h-[1.1em] items-center justify-center leading-none"
           >
             {d}
           </span>
@@ -49,7 +49,7 @@ export function OdometerCount({
         /\d/.test(char) ? (
           <RollingDigit key={`${idx}-${formatted.length}`} digit={char} />
         ) : (
-          <span key={`${idx}-${char}`} className="px-[0.04em]">
+          <span key={`${idx}-${char}`} className="inline-block w-[0.28em] text-center">
             {char}
           </span>
         )

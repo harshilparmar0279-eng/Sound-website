@@ -178,7 +178,7 @@ export function DownloadProvider({ children }: { children: React.ReactNode }) {
               <p className="micro-label text-[#D4FF3E]">DOWNLOAD STARTED</p>
               <p className="mt-1 text-xs leading-relaxed text-zinc-200">
                 If Windows SmartScreen appears, click{" "}
-                <strong className="text-white">More info → Run anyway</strong>.
+                <strong className="text-white">More info → Run anyway</strong>
               </p>
 
               {!isPlaceholder && (

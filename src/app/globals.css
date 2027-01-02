@@ -1,23 +1,47 @@
 @import "tailwindcss";
 
-:root {
-  --swiss-white: #ffffff;
-  --swiss-black: #111111;
-  --swiss-lime: #d4ff3e;
-  --swiss-sky: #bee3ff;
-  --swiss-mist: #f4f4f2;
-  --swiss-muted: #666666;
+/* =========================================================
+   White Theme (Default) & 60-40-10 Black Theme Tokens
+   ========================================================= */
+:root,
+[data-theme="light"] {
+  --bg-page: #ffffff;
+  --bg-surface: #ffffff;
+  --bg-raised: #f4f4f2;
+  --bg-stage: #bee3ff;
+  --text-primary: #111111;
+  --text-secondary: #525252;
+  --border-hairline: #111111;
+  --accent-lime: #d4ff3e;
+  --cta-bg: #111111;
+  --cta-text: #ffffff;
+  --focus-ring: #111111;
+}
+
+/* 60% #141415 Primary | 40% #1C1C1F/#232326/#EDEDED Surfaces & Text | 10% #D4FF3E Accent */
+[data-theme="dark"] {
+  --bg-page: #141415;
+  --bg-surface: #1c1c1f;
+  --bg-raised: #232326;
+  --bg-stage: #19191b;
+  --text-primary: #ededed;
+  --text-secondary: #a1a1a6;
+  --border-hairline: #343438;
+  --accent-lime: #d4ff3e;
+  --cta-bg: #ededed;
+  --cta-text: #141415;
+  --focus-ring: #d4ff3e;
 }
 
 html {
   scroll-behavior: smooth;
-  background-color: #ffffff;
-  color: #111111;
+  background-color: var(--bg-page);
+  color: var(--text-primary);
 }
 
 body {
-  background-color: #ffffff;
-  color: #111111;
+  background-color: var(--bg-page);
+  color: var(--text-primary);
   font-family: var(--font-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
@@ -43,6 +67,20 @@ body {
   text-transform: uppercase;
 }
 
+.swiss-border {
+  border-color: var(--border-hairline);
+}
+
+/* Consistent keyboard focus ring respecting 1px cell borders */
+a:focus-visible,
+button:focus-visible,
+textarea:focus-visible,
+input:focus-visible,
+[role="button"]:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -3px;
+}
+
 /* Continuous Marquee Ticker (GPU-only translate3d) */
 @keyframes swissMarquee {
   0% {
@@ -64,46 +102,20 @@ body {
   animation-play-state: paused;
 }
 
-/* Minimal EQ Range Slider (0px sharp Neo-Brutalist thumb) */
-input[type="range"].swiss-slider {
-  -webkit-appearance: none;
-  appearance: none;
-  background: transparent;
-  cursor: pointer;
-}
-
-input[type="range"].swiss-slider::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 12px;
-  height: 16px;
-  border-radius: 0px;
-  background: #111111;
-  border: 1px solid #111111;
-}
-
-input[type="range"].swiss-slider::-moz-range-thumb {
-  width: 12px;
-  height: 16px;
-  border-radius: 0px;
-  background: #111111;
-  border: 1px solid #111111;
-}
-
-/* Sharp scrollbar */
+/* Neutral hairline scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #ffffff;
-  border-left: 1px solid #111111;
+  background: var(--bg-raised);
+  border-left: 1px solid var(--border-hairline);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #111111;
+  background: var(--text-secondary);
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #333333;
+  background: var(--text-primary);
 }

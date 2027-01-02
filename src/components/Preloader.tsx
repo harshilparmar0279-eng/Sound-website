@@ -77,7 +77,7 @@ export function Preloader() {
   return (
     <div
       aria-label="Loading Music Companion"
-      className="fixed inset-0 z-[9999] flex flex-col items-center justify-center border-b border-[#111111] bg-[#FFFFFF] px-6 text-[#111111] will-change-[transform,opacity]"
+      className="swiss-border fixed inset-0 z-[9999] flex flex-col items-center justify-center border-b bg-[var(--bg-page)] px-6 text-[var(--text-primary)] will-change-[transform,opacity]"
       style={{
         opacity: exiting ? 0 : 1,
         transform: exiting
@@ -93,14 +93,14 @@ export function Preloader() {
         </span>
 
         <div
-          className="font-mono-num font-bold tracking-tight text-[#111111]"
+          className="font-mono-num font-bold tracking-tight"
           style={{ fontSize: "clamp(32px, 5vw, 56px)", lineHeight: 1 }}
         >
           {progress}%
         </div>
 
-        {/* Crisp 2px #D4FF3E Acid-Lime Progress Bar */}
-        <div className="h-[4px] w-[200px] border border-[#111111] bg-[#F4F4F2]">
+        {/* Crisp 4px #D4FF3E Acid-Lime Progress Bar */}
+        <div className="swiss-border h-[4px] w-[200px] border bg-[var(--bg-raised)]">
           <div
             className="h-full w-full origin-left bg-[#D4FF3E] will-change-transform"
             style={{ transform: `scaleX(${progress / 100})` }}

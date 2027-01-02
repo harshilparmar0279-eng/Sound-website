@@ -38,7 +38,7 @@ export function SwissTicker({
 
   return (
     <div
-      className={`w-full overflow-hidden border-[#111111] bg-[#D4FF3E] text-[#111111] ${
+      className={`swiss-border w-full overflow-hidden bg-[#D4FF3E] text-[#111111] ${
         position === "top" ? "border-b" : "border-t border-b"
       }`}
     >
