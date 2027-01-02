@@ -55,7 +55,7 @@ export function SwissDownloadFooter() {
             <button
               type="button"
               onClick={triggerDownload}
-              className="swiss-border w-full cursor-pointer border bg-[var(--cta-bg)] px-6 py-5 text-center text-sm font-bold tracking-[0.08em] text-[var(--cta-text)] uppercase transition-colors duration-150 hover:bg-[#D4FF3E] hover:text-[#111111]"
+              className="w-full cursor-pointer border-2 border-[#111111] bg-[#D4FF3E] px-6 py-5 text-center text-sm font-bold tracking-[0.08em] text-[#111111] uppercase shadow-[4px_4px_0px_#111111] transition-[transform,background-color,color] duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-[#111111] hover:text-[#D4FF3E]"
             >
               DOWNLOAD FREE (.MSI)
             </button>

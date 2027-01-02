@@ -142,6 +142,27 @@ const WEATHER_VIDEO_MAP: Record<WeatherType, string> = {
 function WeatherBox() {
   const [weather, setWeather] = useState<WeatherType>("Rain");
   const videoSrc = WEATHER_VIDEO_MAP[weather];
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  // Smooth zero-lag playback: GPU layer + pause automatically when scrolled offscreen
+  useEffect(() => {
+    const v = videoRef.current;
+    if (!v) return;
+
+    const obs = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          void v.play().catch(() => {});
+        } else {
+          v.pause();
+        }
+      },
+      { threshold: 0.15 }
+    );
+
+    obs.observe(v);
+    return () => obs.disconnect();
+  }, [videoSrc]);
 
   return (
     <div className="flex h-full flex-col justify-between">
@@ -172,16 +193,22 @@ function WeatherBox() {
           ))}
         </div>
 
-        <div className="swiss-border relative h-40 w-full overflow-hidden border bg-[#111111]">
+        <div
+          className="swiss-border relative h-40 w-full overflow-hidden border bg-[#111111]"
+          style={{ contain: "layout paint" }}
+        >
           <video
+            ref={videoRef}
             key={videoSrc}
             src={videoSrc}
             autoPlay
             muted
             loop
             playsInline
-            preload="metadata"
-            className="h-full w-full object-cover"
+            preload="auto"
+            disablePictureInPicture
+            className="h-full w-full object-cover will-change-transform"
+            style={{ transform: "translateZ(0)" }}
           />
         </div>
       </div>
