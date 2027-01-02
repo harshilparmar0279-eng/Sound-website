@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useDownloads } from "./DownloadProvider";
 
 const LYRIC_MODES = [
@@ -12,6 +12,10 @@ const LYRIC_MODES = [
   "Code",
 ] as const;
 type LyricMode = (typeof LYRIC_MODES)[number];
+
+const LYRIC_VIDEO_MAP: Partial<Record<LyricMode, string>> = {
+  "Fly-Through": "/videos/lyrics/flythrough.mp4",
+};
 
 const HERO_LINES = [
   "FEEL THE RHYTHM NOW",
@@ -25,6 +29,9 @@ export function SwissHero() {
   const { triggerDownload } = useDownloads();
   const [mode, setMode] = useState<LyricMode>("Fly-Through");
   const [beat, setBeat] = useState(0);
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  const videoSrc = LYRIC_VIDEO_MAP[mode];
 
   useEffect(() => {
     const id = window.setInterval(() => {
@@ -33,8 +40,27 @@ export function SwissHero() {
     return () => window.clearInterval(id);
   }, []);
 
+  // Keep video playback GPU-smooth and paused when scrolled offscreen
+  useEffect(() => {
+    const v = videoRef.current;
+    if (!v || !videoSrc) return;
+
+    const obs = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          void v.play().catch(() => {});
+        } else {
+          v.pause();
+        }
+      },
+      { threshold: 0.15 }
+    );
+
+    obs.observe(v);
+    return () => obs.disconnect();
+  }, [videoSrc]);
+
   const line = HERO_LINES[beat];
-  const prevLine = HERO_LINES[(beat + HERO_LINES.length - 1) % HERO_LINES.length];
 
   return (
     <section
@@ -99,26 +125,27 @@ export function SwissHero() {
           </div>
 
           {/* Live Lyric Display Stage */}
-          <div className="swiss-border relative flex h-44 items-center justify-center overflow-hidden border bg-[#111111] p-6 text-center text-[#FFFFFF] sm:h-52">
-            {mode === "Sketch" && (
-              <span className="font-display text-3xl font-bold text-[#D4FF3E] italic sm:text-5xl">
+          <div className="swiss-border relative flex aspect-video max-h-[420px] w-full items-center justify-center overflow-hidden border bg-[#111111] text-center text-[#FFFFFF]">
+            {videoSrc ? (
+              <video
+                ref={videoRef}
+                key={videoSrc}
+                src={videoSrc}
+                autoPlay
+                muted
+                loop
+                playsInline
+                preload="auto"
+                disablePictureInPicture
+                className="h-full w-full object-cover will-change-transform"
+                style={{ transform: "translateZ(0)" }}
+              />
+            ) : mode === "Sketch" ? (
+              <span className="font-display px-6 text-3xl font-bold text-[#D4FF3E] italic sm:text-5xl">
                 {line}
               </span>
-            )}
-
-            {mode === "Fly-Through" && (
-              <div className="flex flex-col items-center gap-2">
-                <span className="font-mono-num text-xs text-zinc-400">
-                  {prevLine}
-                </span>
-                <span className="font-display text-3xl font-bold text-[#FFFFFF] sm:text-5xl">
-                  {line}
-                </span>
-              </div>
-            )}
-
-            {mode === "Bloom" && (
-              <div className="relative flex items-center justify-center">
+            ) : mode === "Bloom" ? (
+              <div className="relative flex items-center justify-center px-6">
                 <span
                   aria-hidden="true"
                   className="pointer-events-none absolute h-20 w-64 rounded-full bg-[#D4FF3E]/25 blur-2xl"
@@ -127,22 +154,16 @@ export function SwissHero() {
                   {line}
                 </span>
               </div>
-            )}
-
-            {mode === "Big Words" && (
-              <span className="font-display text-5xl font-bold tracking-tight text-[#D4FF3E] sm:text-7xl">
+            ) : mode === "Big Words" ? (
+              <span className="font-display px-6 text-5xl font-bold tracking-tight text-[#D4FF3E] sm:text-7xl">
                 {BIG_WORDS[beat]}
               </span>
-            )}
-
-            {mode === "Stars" && (
-              <span className="font-display text-3xl font-bold tracking-wide text-[#FFFFFF] sm:text-5xl">
+            ) : mode === "Stars" ? (
+              <span className="font-display px-6 text-3xl font-bold tracking-wide text-[#FFFFFF] sm:text-5xl">
                 ★ {line} ★
               </span>
-            )}
-
-            {mode === "Code" && (
-              <code className="font-mono-num text-sm font-bold sm:text-lg">
+            ) : (
+              <code className="px-6 font-mono-num text-sm font-bold sm:text-lg">
                 <span className="text-[#BEE3FF]">sing</span>
                 <span className="text-zinc-400">(</span>
                 <span className="text-[#D4FF3E]">
