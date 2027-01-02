@@ -288,51 +288,66 @@ export function SwissHero() {
         </div>
       </div>
 
-      {/* 22 Synced Lyric Styles Showcase */}
+      {/* 22 Synced Lyric Styles Showcase (Full-Width Swiss Split — Zero Side Gaps) */}
       <div
         id="videos"
         ref={stageSectionRef}
-        className="swiss-border border-b bg-[var(--bg-stage)] p-6 sm:p-8 lg:p-10"
+        className="swiss-border border-b bg-[var(--bg-stage)]"
       >
-        <div className="swiss-border mx-auto max-w-5xl border bg-[var(--bg-surface)] p-6 sm:p-8 lg:p-10">
-          <div>
-            <ScrollSplitText
-              as="h2"
-              mode="scroll"
-              lines={["22 SYNCED LYRIC STYLES"]}
-              subRef={lyricSubRef}
-              className="font-display text-3xl font-bold sm:text-4xl"
-            />
-            <div ref={lyricSubRef}>
-              <p className="mt-1.5 text-xs font-medium text-[var(--text-secondary)] sm:text-sm">
-                Zero-drift SMTC sync with 3D shaders &amp; kinetic type
-              </p>
+        <div className="grid grid-cols-1 bg-[var(--bg-surface)] lg:grid-cols-12">
+          {/* Left Column: Title, Copy, Mode Pills & Active Chapter Indicator */}
+          <div className="swiss-border flex flex-col justify-between gap-6 border-b p-6 sm:p-8 lg:col-span-4 lg:border-r lg:border-b-0 lg:p-10">
+            <div>
+              <ScrollSplitText
+                as="h2"
+                mode="scroll"
+                lines={["22 SYNCED", "LYRIC STYLES"]}
+                subRef={lyricSubRef}
+                className="font-display text-3xl font-bold sm:text-5xl"
+              />
+              <div ref={lyricSubRef}>
+                <p className="mt-3 text-xs font-medium leading-relaxed text-[var(--text-secondary)] sm:text-sm">
+                  Zero-drift SMTC sync with 3D shaders &amp; kinetic type. Scroll
+                  or pick any style to preview.
+                </p>
 
-              {/* 6 Mode Switcher Pills */}
-              <div className="my-5 flex flex-wrap gap-2">
-                {LYRIC_MODES.map((m, idx) => (
-                  <button
-                    key={m}
-                    type="button"
-                    onClick={() => handleSelectMode(m, idx)}
-                    className={`lyric-mode-btn micro-label swiss-border cursor-pointer border px-3 py-1.5 transition-colors will-change-transform ${
-                      mode === m
-                        ? "bg-[#D4FF3E] text-[#111111]"
-                        : "bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-raised)]"
-                    }`}
-                  >
-                    {m}
-                  </button>
-                ))}
+                {/* 6 Mode Switcher Pills */}
+                <div className="mt-6 flex flex-wrap gap-2">
+                  {LYRIC_MODES.map((m, idx) => (
+                    <button
+                      key={m}
+                      type="button"
+                      onClick={() => handleSelectMode(m, idx)}
+                      className={`lyric-mode-btn micro-label swiss-border cursor-pointer border px-3 py-1.5 transition-colors will-change-transform ${
+                        mode === m
+                          ? "bg-[#D4FF3E] text-[#111111]"
+                          : "bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-raised)]"
+                      }`}
+                    >
+                      {m}
+                    </button>
+                  ))}
+                </div>
               </div>
+            </div>
+
+            <div className="swiss-border flex items-center justify-between border-t pt-4">
+              <span className="font-mono-num text-[11px] font-bold tracking-[0.08em] text-[var(--text-secondary)] uppercase">
+                ACTIVE STYLE
+              </span>
+              <span className="border border-[#111111] bg-[#D4FF3E] px-2.5 py-1 font-mono-num text-[11px] font-bold text-[#111111] uppercase">
+                {String(LYRIC_MODES.indexOf(mode) + 1).padStart(2, "0")} /{" "}
+                {String(LYRIC_MODES.length).padStart(2, "0")} · {mode}
+              </span>
             </div>
           </div>
 
-          {/* Live Lyric Display Stage */}
-          <div
-            ref={frameRef}
-            className="swiss-border relative flex aspect-video max-h-[420px] w-full items-center justify-center overflow-hidden border bg-[#111111] text-center text-[#FFFFFF] will-change-transform"
-          >
+          {/* Right Column: Full-Column 16:9 Live Lyric Display Stage */}
+          <div className="flex items-center justify-center bg-[var(--bg-stage)] p-6 sm:p-8 lg:col-span-8 lg:p-10">
+            <div
+              ref={frameRef}
+              className="swiss-border relative flex aspect-video w-full items-center justify-center overflow-hidden border bg-[#111111] text-center text-[#FFFFFF] will-change-transform"
+            >
             {videoSrc ? (
               <video
                 ref={videoRef}
@@ -379,6 +394,7 @@ export function SwissHero() {
                 <span className="text-zinc-400">);</span>
               </code>
             )}
+            </div>
           </div>
         </div>
       </div>

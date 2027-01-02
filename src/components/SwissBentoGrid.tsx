@@ -52,80 +52,87 @@ function WallpapersBox() {
   }, [source]);
 
   return (
-    <div className="swiss-box-inner flex h-full flex-col justify-between p-6 sm:p-8 lg:p-10">
-      <div>
-        <ScrollSplitText
-          as="h3"
-          mode="scroll"
-          lines={["4K LIVE WALLPAPERS"]}
-          subRef={subRef}
-          className="font-display text-2xl font-bold sm:text-3xl"
-        />
-        <div ref={subRef}>
-          <p className="mt-1.5 text-xs font-medium text-[var(--text-secondary)]">
-            4K live stream with instant local library
-          </p>
+    <div className="swiss-box-inner grid grid-cols-1 lg:grid-cols-12">
+      {/* Left Column: Title, Controls & Specs */}
+      <div className="swiss-border flex flex-col justify-between gap-6 border-b p-6 sm:p-8 lg:col-span-4 lg:border-r lg:border-b-0 lg:p-10">
+        <div>
+          <ScrollSplitText
+            as="h3"
+            mode="scroll"
+            lines={["4K LIVE", "WALLPAPERS"]}
+            subRef={subRef}
+            className="font-display text-3xl font-bold sm:text-4xl"
+          />
+          <div ref={subRef}>
+            <p className="mt-2 text-xs font-medium leading-relaxed text-[var(--text-secondary)] sm:text-sm">
+              4K live stream with instant local library and automatic game pause.
+            </p>
+
+            <div className="mt-5 flex flex-wrap gap-2">
+              {(["4K", "SAVED ON PC"] as const).map((s) => (
+                <button
+                  key={s}
+                  type="button"
+                  onClick={() => setSource(s)}
+                  className={`swiss-stagger-btn micro-label swiss-border cursor-pointer border px-3 py-1.5 transition-colors will-change-transform ${
+                    source === s
+                      ? "bg-[#111111] text-[#D4FF3E]"
+                      : "bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-raised)]"
+                  }`}
+                >
+                  {s}
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
-      </div>
 
-      <div className="my-5 flex flex-wrap gap-2">
-        {(["4K", "SAVED ON PC"] as const).map((s) => (
-          <button
-            key={s}
-            type="button"
-            onClick={() => setSource(s)}
-            className={`swiss-stagger-btn micro-label swiss-border cursor-pointer border px-3 py-1.5 transition-colors will-change-transform ${
-              source === s
-                ? "bg-[#111111] text-[#D4FF3E]"
-                : "bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-raised)]"
-            }`}
-          >
-            {s}
-          </button>
-        ))}
-      </div>
-
-      <div
-        ref={containerRef}
-        className={`swiss-video-frame swiss-border relative w-full max-w-5xl overflow-hidden border bg-[#111111] will-change-transform ${
-          source === "4K" ? "aspect-[1280/678]" : "aspect-[1644/642]"
-        }`}
-        style={{ contain: "layout paint" }}
-      >
-        <video
-          ref={liveVideoRef}
-          src="/videos/wallpapers/live.mp4"
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="auto"
-          disablePictureInPicture
-          className={`pointer-events-none absolute inset-0 h-full w-full object-cover transition-opacity duration-300 will-change-[transform,opacity] ${
-            source === "4K" ? "opacity-100" : "opacity-0"
-          }`}
-          style={{ transform: "translateZ(0)" }}
-        />
-        <video
-          ref={savedVideoRef}
-          src="/videos/wallpapers/saved.mp4"
-          muted
-          loop
-          playsInline
-          preload="metadata"
-          disablePictureInPicture
-          className={`pointer-events-none absolute inset-0 h-full w-full object-cover transition-opacity duration-300 will-change-[transform,opacity] ${
-            source === "SAVED ON PC" ? "opacity-100" : "opacity-0"
-          }`}
-          style={{ transform: "translateZ(0)" }}
-        />
-        <div className="relative z-10 flex h-full items-end justify-between p-4">
+        <div className="swiss-border flex flex-wrap gap-2 border-t pt-4">
           <span className="border border-[#111111] bg-[#FFFFFF] px-2.5 py-1 font-mono-num text-[11px] font-bold text-[#111111]">
             {source === "4K" ? "3840×2160" : "LOCAL CACHE"}
           </span>
-          <span className="border border-[#111111] bg-[#D4FF3E] px-2 py-0.5 font-mono-num text-[10px] font-bold text-[#111111]">
+          <span className="border border-[#111111] bg-[#D4FF3E] px-2.5 py-1 font-mono-num text-[11px] font-bold text-[#111111]">
             {source === "4K" ? "LIVE STREAM" : "SAVED LIBRARY"}
           </span>
+        </div>
+      </div>
+
+      {/* Right Column: Full-Width Video Stage (Zero Side Gaps) */}
+      <div className="flex items-center justify-center bg-[var(--bg-stage)] p-6 sm:p-8 lg:col-span-8 lg:p-10">
+        <div
+          ref={containerRef}
+          className={`swiss-video-frame swiss-border relative w-full overflow-hidden border bg-[#111111] will-change-transform ${
+            source === "4K" ? "aspect-[1280/678]" : "aspect-[1644/642]"
+          }`}
+          style={{ contain: "layout paint" }}
+        >
+          <video
+            ref={liveVideoRef}
+            src="/videos/wallpapers/live.mp4"
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="auto"
+            disablePictureInPicture
+            className={`pointer-events-none absolute inset-0 h-full w-full object-cover transition-opacity duration-300 will-change-[transform,opacity] ${
+              source === "4K" ? "opacity-100" : "opacity-0"
+            }`}
+            style={{ transform: "translateZ(0)" }}
+          />
+          <video
+            ref={savedVideoRef}
+            src="/videos/wallpapers/saved.mp4"
+            muted
+            loop
+            playsInline
+            preload="metadata"
+            disablePictureInPicture
+            className={`pointer-events-none absolute inset-0 h-full w-full object-cover transition-opacity duration-300 will-change-[transform,opacity] ${
+              source === "SAVED ON PC" ? "opacity-100" : "opacity-0"
+            }`}
+            style={{ transform: "translateZ(0)" }}
+          />
         </div>
       </div>
     </div>
@@ -180,41 +187,43 @@ function WeatherBox() {
 
   return (
     <div className="swiss-box-inner flex h-full flex-col justify-between">
-      <div className="flex flex-1 flex-col justify-between p-6 sm:p-8 lg:p-10">
-        <div>
-          <ScrollSplitText
-            as="h3"
-            mode="scroll"
-            lines={["WEATHER EFFECTS"]}
-            subRef={subRef}
-            className="font-display text-2xl font-bold sm:text-3xl"
-          />
-          <div ref={subRef}>
-            <p className="mt-1.5 text-xs font-medium text-[var(--text-secondary)]">
-              Persistent effects across all desktop backgrounds
-            </p>
+      <div className="flex flex-1 flex-col justify-between gap-6 p-6 sm:p-8 lg:p-10">
+        <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
+          <div>
+            <ScrollSplitText
+              as="h3"
+              mode="scroll"
+              lines={["WEATHER EFFECTS"]}
+              subRef={subRef}
+              className="font-display text-3xl font-bold sm:text-4xl"
+            />
+            <div ref={subRef}>
+              <p className="mt-1.5 text-xs font-medium text-[var(--text-secondary)] sm:text-sm">
+                Persistent effects across all desktop backgrounds
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap gap-1.5">
+            {WEATHER_TYPES.map((w) => (
+              <button
+                key={w}
+                type="button"
+                onClick={() => setWeather(w)}
+                className={`swiss-stagger-btn micro-label swiss-border cursor-pointer border px-3 py-1.5 text-[10px] will-change-transform ${
+                  weather === w
+                    ? "bg-[#111111] text-[#D4FF3E]"
+                    : "bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-raised)]"
+                }`}
+              >
+                {w}
+              </button>
+            ))}
           </div>
         </div>
 
-        <div className="my-5 flex flex-wrap gap-1.5">
-          {WEATHER_TYPES.map((w) => (
-            <button
-              key={w}
-              type="button"
-              onClick={() => setWeather(w)}
-              className={`swiss-stagger-btn micro-label swiss-border cursor-pointer border px-2.5 py-1 text-[10px] will-change-transform ${
-                weather === w
-                  ? "bg-[#111111] text-[#D4FF3E]"
-                  : "bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-raised)]"
-              }`}
-            >
-              {w}
-            </button>
-          ))}
-        </div>
-
         <div
-          className="swiss-video-frame swiss-border relative aspect-[1560/168] w-full max-w-5xl overflow-hidden border bg-[#111111] will-change-transform"
+          className="swiss-video-frame swiss-border relative aspect-[1560/168] w-full overflow-hidden border bg-[#111111] will-change-transform"
           style={{ contain: "layout paint" }}
         >
           <video
